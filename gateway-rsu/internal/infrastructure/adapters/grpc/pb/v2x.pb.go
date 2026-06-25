@@ -276,13 +276,13 @@ type StatisticsResponse struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	TotalMessages      int64             `protobuf:"varint,1,opt,name=total_messages,json=totalMessages,proto3" json:"total_messages,omitempty"`
-	CriticalMessages   int64             `protobuf:"varint,2,opt,name=critical_messages,json=criticalMessages,proto3" json:"critical_messages,omitempty"`
-	MessagesPerSecond  int64             `protobuf:"varint,3,opt,name=messages_per_second,json=messagesPerSecond,proto3" json:"messages_per_second,omitempty"`
-	AggregatedMessages int64             `protobuf:"varint,4,opt,name=aggregated_messages,json=aggregatedMessages,proto3" json:"aggregated_messages,omitempty"`
-	AvgLatency         float64           `protobuf:"fixed64,5,opt,name=avg_latency,json=avgLatency,proto3" json:"avg_latency,omitempty"`
-	Uptime             string            `protobuf:"bytes,6,opt,name=uptime,proto3" json:"uptime,omitempty"`
-	MessageTypes       map[string]int64  `protobuf:"bytes,7,rep,name=message_types,json=messageTypes,proto3" json:"message_types,omitempty" protobuf_key:"bytes,1,opt,name=key,proto3" protobuf_val:"varint,2,opt,name=value,proto3"`
+	TotalMessages      int64            `protobuf:"varint,1,opt,name=total_messages,json=totalMessages,proto3" json:"total_messages,omitempty"`
+	CriticalMessages   int64            `protobuf:"varint,2,opt,name=critical_messages,json=criticalMessages,proto3" json:"critical_messages,omitempty"`
+	MessagesPerSecond  int64            `protobuf:"varint,3,opt,name=messages_per_second,json=messagesPerSecond,proto3" json:"messages_per_second,omitempty"`
+	AggregatedMessages int64            `protobuf:"varint,4,opt,name=aggregated_messages,json=aggregatedMessages,proto3" json:"aggregated_messages,omitempty"`
+	AvgLatency         float64          `protobuf:"fixed64,5,opt,name=avg_latency,json=avgLatency,proto3" json:"avg_latency,omitempty"`
+	Uptime             string           `protobuf:"bytes,6,opt,name=uptime,proto3" json:"uptime,omitempty"`
+	MessageTypes       map[string]int64 `protobuf:"bytes,7,rep,name=message_types,json=messageTypes,proto3" json:"message_types,omitempty" protobuf_key:"bytes,1,opt,name=key,proto3" protobuf_val:"varint,2,opt,name=value,proto3"`
 }
 
 func (x *StatisticsResponse) Reset() {

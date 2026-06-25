@@ -105,7 +105,7 @@ func (g *GrpcAdapter) HealthCheck(ctx context.Context, req *pb.Empty) (*pb.Healt
 	}
 
 	response := &pb.HealthResponse{
-		Timestamp: time.Now().Format(time.RFC3339),
+		Timestamp:  time.Now().Format(time.RFC3339),
 		Components: make(map[string]string),
 	}
 

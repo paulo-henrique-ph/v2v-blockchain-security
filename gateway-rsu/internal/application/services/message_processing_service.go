@@ -24,10 +24,10 @@ type MessageProcessingService struct {
 
 // Statistics holds processing statistics
 type Statistics struct {
-	TotalReceived  uint64
-	TotalValidated uint64
-	TotalRejected  uint64
-	TotalSubmitted uint64
+	TotalReceived   uint64
+	TotalValidated  uint64
+	TotalRejected   uint64
+	TotalSubmitted  uint64
 	TotalAggregated uint64
 }
 
@@ -149,10 +149,10 @@ func (s *MessageProcessingService) ProcessBatch(messageDTOs []map[string]interfa
 func (s *MessageProcessingService) GetStatistics() (map[string]interface{}, error) {
 	return map[string]interface{}{
 		"processing": map[string]uint64{
-			"totalReceived":  atomic.LoadUint64(&s.stats.TotalReceived),
-			"totalValidated": atomic.LoadUint64(&s.stats.TotalValidated),
-			"totalRejected":  atomic.LoadUint64(&s.stats.TotalRejected),
-			"totalSubmitted": atomic.LoadUint64(&s.stats.TotalSubmitted),
+			"totalReceived":   atomic.LoadUint64(&s.stats.TotalReceived),
+			"totalValidated":  atomic.LoadUint64(&s.stats.TotalValidated),
+			"totalRejected":   atomic.LoadUint64(&s.stats.TotalRejected),
+			"totalSubmitted":  atomic.LoadUint64(&s.stats.TotalSubmitted),
 			"totalAggregated": atomic.LoadUint64(&s.stats.TotalAggregated),
 		},
 	}, nil
@@ -186,15 +186,15 @@ func (s *MessageProcessingService) dtoToEntity(dto map[string]interface{}) (*ent
 
 	metadata, _ := dto["metadata"].(map[string]interface{})
 
-	return entities.NewV2XMessage(
-		messageID,
-		messageType,
-		senderID,
-		timestamp,
-		int(priority),
-		latitude,
-		longitude,
-		signature,
-		metadata,
-	)
+	return entities.NewV2XMessage(entities.NewV2XMessageInput{
+		MessageID:   messageID,
+		MessageType: messageType,
+		SenderID:    senderID,
+		Timestamp:   timestamp,
+		Priority:    int(priority),
+		Latitude:    latitude,
+		Longitude:   longitude,
+		Signature:   signature,
+		Metadata:    metadata,
+	})
 }

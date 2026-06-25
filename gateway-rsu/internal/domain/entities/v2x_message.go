@@ -20,25 +20,31 @@ type V2XMessage struct {
 	Metadata    map[string]interface{}
 }
 
+// NewV2XMessageInput carries data required to create a V2XMessage.
+type NewV2XMessageInput struct {
+	MessageID   string
+	MessageType string
+	SenderID    string
+	Timestamp   time.Time
+	Priority    int
+	Latitude    float64
+	Longitude   float64
+	Signature   string
+	Metadata    map[string]interface{}
+}
+
 // NewV2XMessage creates and validates a new V2XMessage
-func NewV2XMessage(
-	messageID, messageType, senderID string,
-	timestamp time.Time,
-	priority int,
-	latitude, longitude float64,
-	signature string,
-	metadata map[string]interface{},
-) (*V2XMessage, error) {
+func NewV2XMessage(input NewV2XMessageInput) (*V2XMessage, error) {
 	msg := &V2XMessage{
-		MessageID:   messageID,
-		MessageType: messageType,
-		SenderID:    senderID,
-		Timestamp:   timestamp,
-		Priority:    priority,
-		Latitude:    latitude,
-		Longitude:   longitude,
-		Signature:   signature,
-		Metadata:    metadata,
+		MessageID:   input.MessageID,
+		MessageType: input.MessageType,
+		SenderID:    input.SenderID,
+		Timestamp:   input.Timestamp,
+		Priority:    input.Priority,
+		Latitude:    input.Latitude,
+		Longitude:   input.Longitude,
+		Signature:   input.Signature,
+		Metadata:    input.Metadata,
 	}
 
 	if err := msg.Validate(); err != nil {
@@ -87,9 +93,9 @@ func (m *V2XMessage) ShouldAggregate(threshold int) bool {
 // IsEmergency returns true if message is emergency type (business rule)
 func (m *V2XMessage) IsEmergency() bool {
 	emergencyTypes := map[string]bool{
-		"EMERGENCY_BRAKE":              true,
-		"COLLISION_WARNING":            true,
-		"HAZARD_ALERT":                 true,
+		"EMERGENCY_BRAKE":               true,
+		"COLLISION_WARNING":             true,
+		"HAZARD_ALERT":                  true,
 		"EMERGENCY_VEHICLE_APPROACHING": true,
 	}
 	return emergencyTypes[m.MessageType]
@@ -113,11 +119,11 @@ func (m *V2XMessage) IsFresh(maxAge time.Duration) bool {
 // ToTransaction converts message to blockchain transaction format
 func (m *V2XMessage) ToTransaction() map[string]interface{} {
 	return map[string]interface{}{
-		"messageId":    m.MessageID,
-		"messageType":  m.MessageType,
-		"senderId":     m.SenderID,
-		"timestamp":    m.Timestamp.Format(time.RFC3339),
-		"priority":     m.Priority,
+		"messageId":   m.MessageID,
+		"messageType": m.MessageType,
+		"senderId":    m.SenderID,
+		"timestamp":   m.Timestamp.Format(time.RFC3339),
+		"priority":    m.Priority,
 		"location": map[string]float64{
 			"lat": m.Latitude,
 			"lon": m.Longitude,

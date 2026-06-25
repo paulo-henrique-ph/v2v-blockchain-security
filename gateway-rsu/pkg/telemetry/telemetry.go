@@ -13,8 +13,8 @@ import (
 	"go.opentelemetry.io/otel/exporters/prometheus"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
-	"go.opentelemetry.io/otel/sdk/resource"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 	"go.opentelemetry.io/otel/trace"
@@ -27,23 +27,23 @@ var (
 	Tracer trace.Tracer
 
 	// Metrics
-	MessageCounter      metric.Int64Counter
-	LatencyHistogram    metric.Float64Histogram
-	ActiveConnections   metric.Int64UpDownCounter
-	ProcessingDuration  metric.Float64Histogram
-	ErrorCounter        metric.Int64Counter
-	ThroughputCounter   metric.Int64Counter
+	MessageCounter     metric.Int64Counter
+	LatencyHistogram   metric.Float64Histogram
+	ActiveConnections  metric.Int64UpDownCounter
+	ProcessingDuration metric.Float64Histogram
+	ErrorCounter       metric.Int64Counter
+	ThroughputCounter  metric.Int64Counter
 )
 
 // Config holds OpenTelemetry configuration
 type Config struct {
-	ServiceName      string
-	ServiceVersion   string
-	Environment      string
-	OTLPEndpoint     string
-	EnableTracing    bool
-	EnableMetrics    bool
-	PrometheusPort   int
+	ServiceName    string
+	ServiceVersion string
+	Environment    string
+	OTLPEndpoint   string
+	EnableTracing  bool
+	EnableMetrics  bool
+	PrometheusPort int
 }
 
 // DefaultConfig returns default OpenTelemetry configuration

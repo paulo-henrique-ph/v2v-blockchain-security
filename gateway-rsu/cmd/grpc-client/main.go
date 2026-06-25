@@ -25,7 +25,7 @@ func main() {
 
 	fmt.Println("===========================================")
 	fmt.Println("V2X Gateway RSU - gRPC Client Example")
-	fmt.Println("===========================================\n")
+	fmt.Println("===========================================")
 
 	// 1. Process a single message
 	fmt.Println("1. Processing single V2X message...")

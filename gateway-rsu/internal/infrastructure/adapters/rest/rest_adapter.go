@@ -1,4 +1,4 @@
-﻿package rest
+package rest
 
 import (
 	"encoding/json"
@@ -115,13 +115,13 @@ type ProcessingResult struct {
 
 // StatisticsResponse represents gateway statistics
 type StatisticsResponse struct {
-	TotalReceived  uint64  `json:"totalReceived" example:"1000"`
-	TotalValidated uint64  `json:"totalValidated" example:"950"`
-	TotalSubmitted uint64  `json:"totalSubmitted" example:"600"`
-	TotalAggregated uint64 `json:"totalAggregated" example:"350"`
-	TotalRejected  uint64  `json:"totalRejected" example:"50"`
-	AvgLatencyMs   float64 `json:"avgLatencyMs" example:"42.5"`
-	Uptime         string  `json:"uptime" example:"2h30m15s"`
+	TotalReceived   uint64  `json:"totalReceived" example:"1000"`
+	TotalValidated  uint64  `json:"totalValidated" example:"950"`
+	TotalSubmitted  uint64  `json:"totalSubmitted" example:"600"`
+	TotalAggregated uint64  `json:"totalAggregated" example:"350"`
+	TotalRejected   uint64  `json:"totalRejected" example:"50"`
+	AvgLatencyMs    float64 `json:"avgLatencyMs" example:"42.5"`
+	Uptime          string  `json:"uptime" example:"2h30m15s"`
 }
 
 // HealthResponse represents health status
@@ -136,5 +136,3 @@ type ErrorResponse struct {
 	Error   string `json:"error" example:"Invalid request body"`
 	Message string `json:"message,omitempty" example:"messageId is required"`
 }
-
-

@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 // @title V2X Gateway RSU API
 // @version 1.0
@@ -107,7 +107,7 @@ func main() {
 	http.HandleFunc("/api/v1/messages", restAdapter.HandleV2XMessage)
 	http.HandleFunc("/api/v1/stats", restAdapter.HandleGetStats)
 	http.HandleFunc("/health", restAdapter.HandleHealthCheck)
-	http.Handle("/metrics", promhttp.Handler())        // Prometheus metrics endpoint
+	http.Handle("/metrics", promhttp.Handler())       // Prometheus metrics endpoint
 	http.Handle("/swagger/", httpSwagger.WrapHandler) // Swagger UI endpoint
 
 	// Start REST server in background
@@ -130,7 +130,7 @@ func main() {
 	fmt.Printf("  - Metrics (Prometheus): http://localhost%s/metrics\n", restPort)
 	fmt.Printf("  - Traces (OTLP): %s\n", telemetryConfig.OTLPEndpoint)
 	fmt.Println("\nAll systems operational")
-	fmt.Println("===========================================\n")
+	fmt.Println("===========================================")
 
 	// Wait for interrupt signal to gracefully shutdown
 	sigChan := make(chan os.Signal, 1)
@@ -142,8 +142,3 @@ func main() {
 	grpcServer.GracefulStop()
 	fmt.Println("Goodbye!")
 }
-
-
-
-
-
