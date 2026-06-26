@@ -71,6 +71,8 @@ Process a single V2X message.
 **Request:** `V2XMessageRequest`
 **Response:** `ProcessingResponse`
 
+Backend routing in gRPC currently uses `metadata.targetBackend` (for example: `fabric`, `ethereum`, `iota`).
+
 #### 2. ProcessBatch
 Process multiple V2X messages in a batch.
 
@@ -122,7 +124,11 @@ grpcurl -plaintext -d '{
   "priority": 0,
   "latitude": -23.5505,
   "longitude": -46.6333,
-  "signature": "test-signature"
+  "signature": "test-signature",
+  "metadata": {
+    "targetBackend": "fabric",
+    "scenarioId": "exp-2026-06-26-a"
+  }
 }' localhost:50051 v2x.V2XService/ProcessMessage
 ```
 
@@ -185,6 +191,8 @@ go run cmd/grpc-client/main.go
   "error": ""
 }
 ```
+
+Note: the gRPC `ProcessingResponse` does not yet expose a dedicated `backend` field; backend attribution should be captured from request metadata in gRPC-based experiments.
 
 ## 🏗️ Architecture Integration
 

@@ -41,6 +41,15 @@ go build -o bin/v2x-gateway cmd/server/main.go
 ./bin/v2x-gateway
 ```
 
+Backend routing configuration:
+
+```bash
+# Optional: choose default blockchain backend
+export BLOCKCHAIN_BACKEND=fabric
+```
+
+Allowed values are `fabric`, `ethereum`, and `iota`. Invalid values fail fast at startup.
+
 Or run directly:
 
 ```bash
@@ -91,9 +100,31 @@ curl -X POST http://localhost:3000/api/v1/messages \
     "latitude": -23.5505,
     "longitude": -46.6333,
     "signature": "base64encodedSignature==",
-    "metadata": {}
+    "targetBackend": "ethereum",
+    "metadata": {
+      "scenarioId": "exp-2026-06-26-a"
+    }
   }'
 ```
+
+`targetBackend` is optional. If omitted, the gateway uses `BLOCKCHAIN_BACKEND` (default: `fabric`).
+Legacy routing via `metadata.targetBackend` remains supported for compatibility.
+
+### Example Response
+
+```json
+{
+  "success": true,
+  "txHash": "ethereum_0x123...",
+  "backend": "ethereum",
+  "status": "submitted",
+  "messageId": "MSG-001",
+  "timestamp": "2026-06-26T12:00:01Z",
+  "latency": 4
+}
+```
+
+For academic experiments, persist `backend` with latency/throughput records to keep platform attribution reproducible.
 
 ### Regenerating OpenAPI Spec
 
@@ -117,7 +148,7 @@ See `internal/infrastructure/adapters/grpc/README.md` for full gRPC documentatio
 - Clean hexagonal architecture (domain, application, infrastructure)
 - REST and gRPC support (see GRPC_QUICKSTART.md)
 - Secure message validation, critical message detection
-- Blockchain adapter for secure logging
+- Multi-backend blockchain routing (`fabric`, `ethereum`, `iota`)
 - High concurrency (goroutines), thread-safe stats
 - Easy to extend: add new adapters or business rules
 - Pure Go, no external dependencies for core logic
