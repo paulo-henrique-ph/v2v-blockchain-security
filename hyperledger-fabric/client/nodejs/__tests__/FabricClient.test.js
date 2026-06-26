@@ -1,17 +1,42 @@
+// Mock Fabric Gateway SDK
+jest.mock('@hyperledger/fabric-gateway', () => ({
+    connect: jest.fn(),
+    signers: {
+        newPrivateKeySigner: jest.fn()
+    }
+}));
+jest.mock('@grpc/grpc-js', () => ({
+    Client: jest.fn(),
+    credentials: {
+        createSsl: jest.fn().mockReturnValue('mock-ssl-creds')
+    }
+}));
+jest.mock('fs');
+jest.mock('crypto', () => ({
+    createPrivateKey: jest.fn().mockReturnValue('mock-private-key-object')
+}));
+jest.mock('../telemetry', () => {
+    return jest.fn().mockImplementation(() => ({
+        initialize: jest.fn().mockResolvedValue(undefined),
+        shutdown: jest.fn().mockResolvedValue(undefined),
+        updateGatewayConnections: jest.fn(),
+        recordError: jest.fn()
+    }));
+});
+
 const FabricClient = require('../index');
-const { Gateway, Wallets } = require('fabric-network');
+const { connect, signers } = require('@hyperledger/fabric-gateway');
+const grpc = require('@grpc/grpc-js');
+const crypto = require('crypto');
 const fs = require('fs');
 
-// Mock Fabric SDK
-jest.mock('fabric-network');
-jest.mock('fs');
 
 describe('FabricClient', () => {
     let fabricClient;
     let mockGateway;
+    let mockGrpcClient;
     let mockNetwork;
     let mockContract;
-    let mockWallet;
 
     beforeEach(() => {
         // Arrange - Setup mocks
@@ -28,23 +53,44 @@ describe('FabricClient', () => {
         };
 
         mockGateway = {
-            connect: jest.fn(),
             getNetwork: jest.fn().mockReturnValue(mockNetwork),
-            disconnect: jest.fn()
+            close: jest.fn()
         };
 
-        mockWallet = {
-            get: jest.fn().mockResolvedValue({ certificate: 'mock-cert' })
+        mockGrpcClient = {
+            close: jest.fn()
         };
 
-        Gateway.mockImplementation(() => mockGateway);
-        Wallets.newFileSystemWallet = jest.fn().mockResolvedValue(mockWallet);
+        connect.mockReturnValue(mockGateway);
+        signers.newPrivateKeySigner.mockReturnValue(jest.fn());
+        grpc.Client.mockImplementation(() => mockGrpcClient);
 
         fs.existsSync = jest.fn().mockReturnValue(true);
-        fs.readFileSync = jest.fn().mockReturnValue(JSON.stringify({
-            name: 'test-network',
-            version: '1.0.0'
-        }));
+        fs.readFileSync = jest.fn().mockImplementation((filePath) => {
+            if (String(filePath).includes('connection-profile.json')) {
+                return JSON.stringify({
+                    peers: {
+                        'peer0.org1.example.com': {
+                            url: 'grpcs://localhost:7051',
+                            tlsCACerts: { pem: 'mock-ca-cert' },
+                            grpcOptions: { 'ssl-target-name-override': 'peer0.org1.example.com' }
+                        }
+                    }
+                });
+            }
+
+            if (String(filePath).endsWith('.id')) {
+                return JSON.stringify({
+                    mspId: 'Org1MSP',
+                    credentials: {
+                        certificate: 'mock-cert',
+                        privateKey: 'mock-private-key'
+                    }
+                });
+            }
+
+            return JSON.stringify({});
+        });
 
         fabricClient = new FabricClient({
             channelName: 'testchannel',
@@ -66,9 +112,11 @@ describe('FabricClient', () => {
 
             // Assert
             expect(result).toBe(true);
-            expect(mockGateway.connect).toHaveBeenCalled();
+            expect(connect).toHaveBeenCalled();
             expect(mockGateway.getNetwork).toHaveBeenCalledWith('testchannel');
             expect(mockNetwork.getContract).toHaveBeenCalledWith('testchaincode');
+            expect(grpc.Client).toHaveBeenCalled();
+            expect(crypto.createPrivateKey).toHaveBeenCalled();
         });
 
         it('should throw error if connection profile not found', async () => {
@@ -81,7 +129,7 @@ describe('FabricClient', () => {
 
         it('should throw error if identity not found in wallet', async () => {
             // Arrange
-            mockWallet.get.mockResolvedValue(null);
+            fs.existsSync.mockImplementation((filePath) => !String(filePath).endsWith('.id'));
 
             // Act & Assert
             await expect(fabricClient.connect()).rejects.toThrow('Identity');
@@ -539,7 +587,8 @@ describe('FabricClient', () => {
             await fabricClient.disconnect();
 
             // Assert
-            expect(mockGateway.disconnect).toHaveBeenCalled();
+            expect(mockGateway.close).toHaveBeenCalled();
+            expect(mockGrpcClient.close).toHaveBeenCalled();
             expect(fabricClient.gateway).toBeNull();
             expect(fabricClient.network).toBeNull();
             expect(fabricClient.contract).toBeNull();

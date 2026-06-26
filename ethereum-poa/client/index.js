@@ -21,11 +21,13 @@ class EthereumPoAClient {
             this.telemetry = new EthereumTelemetry(this.telemetryConfig);
             await this.telemetry.initialize();
 
-            // Load contract ABI
-            const contractPath = path.resolve(__dirname, '..', 'build', 'contracts', 'ITSRegistry.json');
+            // Prefer Hardhat artifacts, but keep legacy Truffle fallback for compatibility.
+            const hardhatContractPath = path.resolve(__dirname, '..', 'artifacts-hardhat', 'contracts', 'ITSRegistry.sol', 'ITSRegistry.json');
+            const truffleContractPath = path.resolve(__dirname, '..', 'build', 'contracts', 'ITSRegistry.json');
+            const contractPath = fs.existsSync(hardhatContractPath) ? hardhatContractPath : truffleContractPath;
 
             if (!fs.existsSync(contractPath)) {
-                throw new Error('Contract ABI not found. Please compile contracts first.');
+                throw new Error('Contract ABI not found. Please run npm run compile first.');
             }
 
             const contractJson = JSON.parse(fs.readFileSync(contractPath, 'utf8'));

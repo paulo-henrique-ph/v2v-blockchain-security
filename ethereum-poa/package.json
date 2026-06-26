@@ -5,21 +5,15 @@
   "main": "client/index.js",
   "scripts": {
     "compile": "npm run compile:hardhat",
-    "compile:truffle": "truffle compile",
     "compile:hardhat": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat compile",
     "migrate": "npm run migrate:hardhat",
     "migrate:hardhat": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat run scripts/deploy-hardhat.js --network poa",
-    "migrate:truffle": "truffle migrate",
     "test": "npm run test:hardhat",
-    "test:truffle": "truffle test",
     "test:hardhat": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat test",
-    "test:coverage": "truffle run coverage",
     "hh:clean": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat clean",
     "hh:compile": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat compile",
     "hh:test:smoke": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat test test-hardhat/smoke.compile.js",
-    "parity:compile": "rm -rf build artifacts-hardhat cache-hardhat && npm run compile:truffle && npm run compile:hardhat && node scripts/check-artifact-parity.js",
-    "parity:test": "npm run test:truffle && npm run test:hardhat",
-    "console": "truffle console",
+    "console": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat console --network poa",
     "start": "node client/index.js",
     "lint": "eslint ."
   },
@@ -53,13 +47,11 @@
     "@opentelemetry/semantic-conventions": "^1.41.1"
   },
   "devDependencies": {
-    "truffle": "^5.11.5",
     "hardhat": "^2.22.17",
     "@nomicfoundation/hardhat-ethers": "^3.0.8",
     "ethers": "^6.13.5",
     "chai": "^4.3.10",
     "mocha": "^10.2.0",
-    "solidity-coverage": "^0.8.5",
     "eslint": "^8.57.0"
   },
   "overrides": {

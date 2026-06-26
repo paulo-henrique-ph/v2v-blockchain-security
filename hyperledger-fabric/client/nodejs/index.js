@@ -1,6 +1,8 @@
-const { Gateway, Wallets } = require('fabric-network');
+const grpc = require('@grpc/grpc-js');
+const { connect, signers } = require('@hyperledger/fabric-gateway');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const FabricTelemetry = require('./telemetry');
 
 /**
@@ -14,6 +16,7 @@ const FabricTelemetry = require('./telemetry');
 class FabricClient {
     constructor(config = {}) {
         this.gateway = null;
+        this.grpcClient = null;
         this.network = null;
         this.contract = null;
         this.channelName = config.channelName || 'itschannel';
@@ -36,27 +39,34 @@ class FabricClient {
             await this.telemetry.initialize();
 
             // Load connection profile
-            if (!fs.existsSync(this.connectionProfile)) {
-                throw new Error(`Connection profile not found: ${this.connectionProfile}`);
-            }
+            const ccp = this._loadConnectionProfile();
+            const peerConfig = this._resolvePeerConfig(ccp);
+            const walletIdentity = this._loadIdentity();
 
-            const ccp = JSON.parse(fs.readFileSync(this.connectionProfile, 'utf8'));
+            const tlsRootCert = Buffer.from(peerConfig.tlsCACerts.pem || '', 'utf8');
+            const sslTargetNameOverride = peerConfig.grpcOptions?.['ssl-target-name-override'];
 
-            // Create/load wallet
-            const wallet = await Wallets.newFileSystemWallet(this.walletPath);
+            this.grpcClient = new grpc.Client(
+                peerConfig.url,
+                grpc.credentials.createSsl(tlsRootCert),
+                {
+                    'grpc.ssl_target_name_override': sslTargetNameOverride,
+                    'grpc.default_authority': sslTargetNameOverride,
+                }
+            );
 
-            // Check for identity in wallet
-            const identity = await wallet.get(this.identity);
-            if (!identity) {
-                throw new Error(`Identity ${this.identity} not found in wallet. Run enrollment first.`);
-            }
+            const identity = {
+                mspId: walletIdentity.mspId,
+                credentials: Buffer.from(walletIdentity.credentials.certificate, 'utf8'),
+            };
 
-            // Create gateway connection
-            this.gateway = new Gateway();
-            await this.gateway.connect(ccp, {
-                wallet,
-                identity: this.identity,
-                discovery: { enabled: true, asLocalhost: true }
+            const privateKey = crypto.createPrivateKey(walletIdentity.credentials.privateKey);
+            const signer = signers.newPrivateKeySigner(privateKey);
+
+            this.gateway = connect({
+                client: this.grpcClient,
+                identity,
+                signer,
             });
 
             // Get network and contract
@@ -82,7 +92,11 @@ class FabricClient {
     async disconnect() {
         try {
             if (this.gateway) {
-                await this.gateway.disconnect();
+                this.gateway.close();
+                if (this.grpcClient) {
+                    this.grpcClient.close();
+                    this.grpcClient = null;
+                }
                 this.gateway = null;
                 this.network = null;
                 this.contract = null;
@@ -430,6 +444,56 @@ class FabricClient {
             console.error(`Failed to collect metrics: ${error.message}`);
             throw error;
         }
+    }
+
+    /**
+     * Load and validate connection profile
+     * @private
+     */
+    _loadConnectionProfile() {
+        if (!fs.existsSync(this.connectionProfile)) {
+            throw new Error(`Connection profile not found: ${this.connectionProfile}`);
+        }
+
+        return JSON.parse(fs.readFileSync(this.connectionProfile, 'utf8'));
+    }
+
+    /**
+     * Resolve target peer endpoint from connection profile
+     * @private
+     */
+    _resolvePeerConfig(ccp) {
+        const peers = ccp.peers || {};
+        const peerNames = Object.keys(peers);
+
+        if (peerNames.length === 0) {
+            throw new Error('No peers found in connection profile');
+        }
+
+        const peer = peers[peerNames[0]];
+        if (!peer.url) {
+            throw new Error(`Peer URL missing in connection profile for ${peerNames[0]}`);
+        }
+
+        return peer;
+    }
+
+    /**
+     * Load identity from filesystem wallet format (<wallet>/<identity>.id)
+     * @private
+     */
+    _loadIdentity() {
+        const identityPath = path.join(this.walletPath, `${this.identity}.id`);
+        if (!fs.existsSync(identityPath)) {
+            throw new Error(`Identity ${this.identity} not found in wallet. Run enrollment first.`);
+        }
+
+        const identity = JSON.parse(fs.readFileSync(identityPath, 'utf8'));
+        if (!identity?.credentials?.certificate || !identity?.credentials?.privateKey || !identity?.mspId) {
+            throw new Error(`Identity ${this.identity} in wallet is missing required credentials`);
+        }
+
+        return identity;
     }
 
     /**

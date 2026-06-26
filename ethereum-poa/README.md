@@ -72,12 +72,6 @@ npm run migrate
 
 `npm run migrate` uses Hardhat by default and writes deployment metadata to `config/deployment.json`.
 
-Use Truffle fallback deployment if needed:
-
-```bash
-npm run migrate:truffle
-```
-
 ## Usage
 
 ### Client API
@@ -126,14 +120,7 @@ Run smart contract tests (default Hardhat flow):
 npm test
 ```
 
-Use Truffle fallback commands during migration if needed:
-
-```bash
-npm run compile:truffle
-npm run test:truffle
-```
-
-Run incremental Hardhat checks (keeps Truffle flow unchanged):
+Run incremental Hardhat checks:
 
 ```bash
 npm run hh:clean
@@ -147,11 +134,10 @@ Run migrated Hardhat contract tests:
 npm run test:hardhat
 ```
 
-Run migration parity checks before changing default toolchain commands:
+Open an interactive console against the local PoA node:
 
 ```bash
-npm run parity:compile
-npm run parity:test
+npm run console
 ```
 
 ## Smart Contracts
