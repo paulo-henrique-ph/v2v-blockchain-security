@@ -33,6 +33,12 @@ func (uc *ProcessMessageUseCase) Execute(message *entities.V2XMessage) (*ports.P
 	result := &ports.ProcessingResult{
 		MessageID: message.MessageID,
 		Timestamp: time.Now().Format(time.RFC3339),
+		Backend:   "unspecified",
+	}
+	if message.Metadata != nil {
+		if targetBackend, ok := message.Metadata["targetBackend"].(string); ok && targetBackend != "" {
+			result.Backend = targetBackend
+		}
 	}
 
 	// Business Rule: Validate signature
@@ -86,6 +92,9 @@ func (uc *ProcessMessageUseCase) Execute(message *entities.V2XMessage) (*ports.P
 		}
 
 		txHash, err := uc.blockchainPort.SubmitTransaction(transaction)
+		if routedBackend, ok := transaction["targetBackend"].(string); ok && routedBackend != "" {
+			result.Backend = routedBackend
+		}
 		if err != nil {
 			result.Success = false
 			result.Error = "Blockchain submission error"

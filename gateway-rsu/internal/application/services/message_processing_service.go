@@ -61,12 +61,27 @@ func (s *MessageProcessingService) ProcessMessage(messageDTO map[string]interfac
 	if p, ok := messageDTO["priority"].(int); ok {
 		priority = p
 	}
+	targetBackend := "unspecified"
+	if backend, ok := messageDTO["targetBackend"].(string); ok && backend != "" {
+		targetBackend = backend
+	}
+	if metadata, ok := messageDTO["metadata"].(map[string]interface{}); ok {
+		if backend, ok := metadata["targetBackend"].(string); ok && backend != "" {
+			targetBackend = backend
+		}
+	}
+	if metadata, ok := messageDTO["metadata"].(map[string]string); ok {
+		if backend, ok := metadata["targetBackend"]; ok && backend != "" {
+			targetBackend = backend
+		}
+	}
 
 	// Set span attributes
 	telemetry.SetSpanAttributes(ctx,
 		attribute.String("message.id", messageID),
 		attribute.String("message.type", messageType),
 		attribute.Int("message.priority", priority),
+		attribute.String("blockchain.backend", targetBackend),
 	)
 
 	// Convert DTO to Domain Entity
@@ -92,6 +107,9 @@ func (s *MessageProcessingService) ProcessMessage(messageDTO map[string]interfac
 
 	// Calculate latency
 	latencyMs := float64(time.Since(startTime).Milliseconds())
+	if result != nil && result.Backend != "" {
+		telemetry.SetSpanAttributes(ctx, attribute.String("blockchain.backend", result.Backend))
+	}
 
 	// Update statistics
 	if result.Success {
@@ -185,6 +203,28 @@ func (s *MessageProcessingService) dtoToEntity(dto map[string]interface{}) (*ent
 	}
 
 	metadata, _ := dto["metadata"].(map[string]interface{})
+	if metadata == nil {
+		if metadataStringMap, ok := dto["metadata"].(map[string]string); ok {
+			metadata = make(map[string]interface{}, len(metadataStringMap))
+			for key, value := range metadataStringMap {
+				metadata[key] = value
+			}
+		}
+	}
+
+	targetBackend, _ := dto["targetBackend"].(string)
+	if targetBackend == "" && metadata != nil {
+		if metadataBackend, ok := metadata["targetBackend"].(string); ok {
+			targetBackend = metadataBackend
+		}
+	}
+	if targetBackend != "" {
+		if metadata == nil {
+			metadata = make(map[string]interface{})
+		}
+		// Keep legacy routing compatibility while preferring top-level targetBackend.
+		metadata["targetBackend"] = targetBackend
+	}
 
 	return entities.NewV2XMessage(entities.NewV2XMessageInput{
 		MessageID:   messageID,

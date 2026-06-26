@@ -90,21 +90,23 @@ func (r *RestAdapter) HandleHealthCheck(w http.ResponseWriter, req *http.Request
 
 // V2XMessageRequest represents the request body for V2X message processing
 type V2XMessageRequest struct {
-	MessageID   string                 `json:"messageId" example:"MSG-001" binding:"required"`
-	MessageType string                 `json:"messageType" example:"EMERGENCY_BRAKE" binding:"required" enums:"CAM,DENM,SPAT,MAP,EMERGENCY_BRAKE,COLLISION_WARNING,TRAFFIC_UPDATE,ROAD_HAZARD"`
-	SenderID    string                 `json:"senderId" example:"VEHICLE-001" binding:"required"`
-	Timestamp   string                 `json:"timestamp" example:"2026-03-03T10:00:00Z" binding:"required"`
-	Priority    int                    `json:"priority" example:"0" binding:"required" minimum:"0" maximum:"3"`
-	Latitude    float64                `json:"latitude" example:"-23.5505" binding:"required" minimum:"-90" maximum:"90"`
-	Longitude   float64                `json:"longitude" example:"-46.6333" binding:"required" minimum:"-180" maximum:"180"`
-	Signature   string                 `json:"signature" example:"base64encodedSignature==" binding:"required"`
-	Metadata    map[string]interface{} `json:"metadata,omitempty" swaggertype:"object"`
+	MessageID     string                 `json:"messageId" example:"MSG-001" binding:"required"`
+	MessageType   string                 `json:"messageType" example:"EMERGENCY_BRAKE" binding:"required" enums:"CAM,DENM,SPAT,MAP,EMERGENCY_BRAKE,COLLISION_WARNING,TRAFFIC_UPDATE,ROAD_HAZARD"`
+	SenderID      string                 `json:"senderId" example:"VEHICLE-001" binding:"required"`
+	Timestamp     string                 `json:"timestamp" example:"2026-03-03T10:00:00Z" binding:"required"`
+	Priority      int                    `json:"priority" example:"0" binding:"required" minimum:"0" maximum:"3"`
+	Latitude      float64                `json:"latitude" example:"-23.5505" binding:"required" minimum:"-90" maximum:"90"`
+	Longitude     float64                `json:"longitude" example:"-46.6333" binding:"required" minimum:"-180" maximum:"180"`
+	Signature     string                 `json:"signature" example:"base64encodedSignature==" binding:"required"`
+	TargetBackend string                 `json:"targetBackend,omitempty" example:"fabric" enums:"fabric,ethereum,iota"`
+	Metadata      map[string]interface{} `json:"metadata,omitempty" swaggertype:"object"`
 }
 
 // ProcessingResult represents the processing result
 type ProcessingResult struct {
 	Success   bool   `json:"success" example:"true"`
 	TxHash    string `json:"txHash,omitempty" example:"0x1234567890abcdef"`
+	Backend   string `json:"backend,omitempty" example:"fabric" enums:"fabric,ethereum,iota,unspecified"`
 	Status    string `json:"status" example:"submitted" enums:"submitted,aggregated,rejected"`
 	MessageID string `json:"messageId" example:"MSG-001"`
 	Timestamp string `json:"timestamp" example:"2026-03-03T10:00:00Z"`

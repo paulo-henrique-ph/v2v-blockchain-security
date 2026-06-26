@@ -21,6 +21,7 @@ type BlockchainPort interface {
 type ProcessingResult struct {
 	Success   bool
 	TxHash    string
+	Backend   string
 	Status    string
 	MessageID string
 	Timestamp string

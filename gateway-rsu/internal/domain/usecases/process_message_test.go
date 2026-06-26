@@ -58,11 +58,14 @@ func TestExecuteIncludesTargetBackendWhenProvided(t *testing.T) {
 	}
 
 	// Act
-	_, err = useCase.Execute(message)
+	result, err := useCase.Execute(message)
 
 	// Assert
 	if err != nil {
 		t.Fatalf("expected nil error, got %v", err)
+	}
+	if result.Backend != "iota" {
+		t.Fatalf("expected result backend=iota, got %s", result.Backend)
 	}
 	if blockchain.lastTransaction == nil {
 		t.Fatal("expected transaction submission")
@@ -94,11 +97,14 @@ func TestExecuteOmitsTargetBackendWhenNotProvided(t *testing.T) {
 	}
 
 	// Act
-	_, err = useCase.Execute(message)
+	result, err := useCase.Execute(message)
 
 	// Assert
 	if err != nil {
 		t.Fatalf("expected nil error, got %v", err)
+	}
+	if result.Backend != "unspecified" {
+		t.Fatalf("expected result backend=unspecified, got %s", result.Backend)
 	}
 	if blockchain.lastTransaction == nil {
 		t.Fatal("expected transaction submission")

@@ -157,16 +157,22 @@ func (g *GrpcAdapter) StreamMessages(stream pb.V2XService_StreamMessagesServer) 
 
 // Helper: Convert protobuf message to map (DTO)
 func protoToMap(req *pb.V2XMessageRequest) map[string]interface{} {
+	targetBackend := ""
+	if req.Metadata != nil {
+		targetBackend = req.Metadata["targetBackend"]
+	}
+
 	return map[string]interface{}{
-		"messageId":   req.MessageId,
-		"messageType": req.MessageType,
-		"senderId":    req.SenderId,
-		"timestamp":   req.Timestamp,
-		"priority":    int(req.Priority),
-		"latitude":    req.Latitude,
-		"longitude":   req.Longitude,
-		"signature":   req.Signature,
-		"metadata":    req.Metadata,
+		"messageId":     req.MessageId,
+		"messageType":   req.MessageType,
+		"senderId":      req.SenderId,
+		"timestamp":     req.Timestamp,
+		"priority":      int(req.Priority),
+		"latitude":      req.Latitude,
+		"longitude":     req.Longitude,
+		"signature":     req.Signature,
+		"targetBackend": targetBackend,
+		"metadata":      req.Metadata,
 	}
 }
 

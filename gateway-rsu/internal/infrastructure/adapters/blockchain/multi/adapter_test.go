@@ -68,6 +68,9 @@ func TestAdapterSubmitTransactionUsesDefaultBackend(t *testing.T) {
 	if fabricBackend.lastTx == nil {
 		t.Fatal("expected fabric backend to receive transaction")
 	}
+	if got, ok := tx["targetBackend"].(string); !ok || got != "fabric" {
+		t.Fatalf("expected targetBackend=fabric annotation, got %v", tx["targetBackend"])
+	}
 }
 
 func TestAdapterSubmitTransactionReturnsErrorForUnsupportedBackend(t *testing.T) {
@@ -110,5 +113,36 @@ func TestAdapterSubmitBatchRoutesByFirstTransactionBackend(t *testing.T) {
 	}
 	if len(ethBackend.lastBatch) != 1 {
 		t.Fatalf("expected 1 transaction in ethereum backend batch, got %d", len(ethBackend.lastBatch))
+	}
+}
+
+func TestAdapterSubmitBatchRejectsMixedBackends(t *testing.T) {
+	// Arrange
+	fabricBackend := &fakeBackend{result: "fabric_batch"}
+	ethBackend := &fakeBackend{result: "eth_batch"}
+	adapter := NewAdapter("fabric", map[string]ports.BlockchainPort{
+		"fabric":   fabricBackend,
+		"ethereum": ethBackend,
+	})
+	txs := []map[string]interface{}{
+		{"targetBackend": "fabric"},
+		{"targetBackend": "ethereum"},
+	}
+
+	// Act
+	_, err := adapter.SubmitBatch(txs)
+
+	// Assert
+	if err == nil {
+		t.Fatal("expected mixed backend batch error, got nil")
+	}
+	if !strings.Contains(err.Error(), "mixed targetBackend values") {
+		t.Fatalf("expected mixed backend batch error, got %v", err)
+	}
+	if fabricBackend.lastBatch != nil {
+		t.Fatal("expected no dispatch to fabric backend")
+	}
+	if ethBackend.lastBatch != nil {
+		t.Fatal("expected no dispatch to ethereum backend")
 	}
 }

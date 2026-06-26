@@ -33,6 +33,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sort"
+	"strings"
 	"syscall"
 
 	_ "github.com/phgp/v2x-gateway-rsu/docs" // Swagger docs
@@ -52,6 +54,12 @@ import (
 	grpcLib "google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
+
+var supportedBlockchainBackends = map[string]struct{}{
+	"fabric":   {},
+	"ethereum": {},
+	"iota":     {},
+}
 
 func main() {
 	fmt.Println("===========================================")
@@ -81,9 +89,9 @@ func main() {
 		"iota":     iotaAdapter,
 	}
 
-	defaultBackend := os.Getenv("BLOCKCHAIN_BACKEND")
-	if defaultBackend == "" {
-		defaultBackend = "fabric"
+	defaultBackend, err := resolveBlockchainBackend(os.Getenv("BLOCKCHAIN_BACKEND"))
+	if err != nil {
+		log.Fatalf("Invalid blockchain backend configuration: %v", err)
 	}
 
 	blockchainAdapter := multi.NewAdapter(defaultBackend, blockchainBackends)
@@ -160,4 +168,23 @@ func main() {
 	telemetryCleanup() // Clean up telemetry first
 	grpcServer.GracefulStop()
 	fmt.Println("Goodbye!")
+}
+
+func resolveBlockchainBackend(configValue string) (string, error) {
+	backend := strings.TrimSpace(configValue)
+	if backend == "" {
+		backend = "fabric"
+	}
+
+	if _, ok := supportedBlockchainBackends[backend]; !ok {
+		allowed := make([]string, 0, len(supportedBlockchainBackends))
+		for value := range supportedBlockchainBackends {
+			allowed = append(allowed, value)
+		}
+		sort.Strings(allowed)
+
+		return "", fmt.Errorf("BLOCKCHAIN_BACKEND=%q is unsupported (allowed: %s)", backend, strings.Join(allowed, ","))
+	}
+
+	return backend, nil
 }

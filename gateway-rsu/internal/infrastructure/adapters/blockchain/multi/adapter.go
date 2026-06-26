@@ -7,6 +7,7 @@ import (
 )
 
 const targetBackendKey = "targetBackend"
+const errMixedBatchBackends = "mixed targetBackend values are not allowed in a single batch"
 
 // Adapter dispatches blockchain writes to provider-specific adapters.
 type Adapter struct {
@@ -37,20 +38,46 @@ func (a *Adapter) SubmitTransaction(tx map[string]interface{}) (string, error) {
 		return "", err
 	}
 
+	// Persist resolved backend for downstream observability.
+	tx[targetBackendKey] = backendName
+
 	return backend.SubmitTransaction(tx)
 }
 
 func (a *Adapter) SubmitBatch(txs []map[string]interface{}) (string, error) {
 	backendName := a.defaultBackend
 	if len(txs) > 0 {
-		if candidate, ok := txs[0][targetBackendKey].(string); ok && candidate != "" {
-			backendName = candidate
+		resolvedBatchBackend := ""
+		for _, tx := range txs {
+			candidate := ""
+			if value, ok := tx[targetBackendKey].(string); ok && value != "" {
+				candidate = value
+			}
+
+			if candidate == "" {
+				candidate = a.defaultBackend
+			}
+
+			if resolvedBatchBackend == "" {
+				resolvedBatchBackend = candidate
+				continue
+			}
+
+			if candidate != resolvedBatchBackend {
+				return "", fmt.Errorf(errMixedBatchBackends)
+			}
 		}
+
+		backendName = resolvedBatchBackend
 	}
 
 	backend, err := a.resolveBackend(backendName)
 	if err != nil {
 		return "", err
+	}
+
+	for _, tx := range txs {
+		tx[targetBackendKey] = backendName
 	}
 
 	return backend.SubmitBatch(txs)
