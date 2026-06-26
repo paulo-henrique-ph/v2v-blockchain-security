@@ -41,6 +41,9 @@ hyperledger-fabric/chaincode/go/vendor/
 
 # Ethereum
 ethereum-poa/build/
+ethereum-poa/artifacts-hardhat/
+ethereum-poa/cache-hardhat/
+ethereum-poa/config/deployment.json
 ethereum-poa/data/
 ethereum-poa/node_modules/
 ethereum-poa/.openzeppelin/
