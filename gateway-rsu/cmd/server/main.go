@@ -36,8 +36,12 @@ import (
 	"syscall"
 
 	_ "github.com/phgp/v2x-gateway-rsu/docs" // Swagger docs
+	"github.com/phgp/v2x-gateway-rsu/internal/application/ports"
 	"github.com/phgp/v2x-gateway-rsu/internal/application/services"
-	"github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/blockchain"
+	"github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/blockchain/ethereum"
+	"github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/blockchain/fabric"
+	"github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/blockchain/iota"
+	"github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/blockchain/multi"
 	"github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/grpc"
 	pb "github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/grpc/pb"
 	"github.com/phgp/v2x-gateway-rsu/internal/infrastructure/adapters/rest"
@@ -67,7 +71,22 @@ func main() {
 	// Hexagonal Architecture - Dependency Wiring
 	// 1. Output Adapters (Infrastructure)
 	securityAdapter := security.NewSecurityAdapter()
-	blockchainAdapter := blockchain.NewBlockchainAdapter()
+	fabricAdapter := fabric.NewAdapter()
+	ethereumAdapter := ethereum.NewAdapter()
+	iotaAdapter := iota.NewAdapter()
+
+	blockchainBackends := map[string]ports.BlockchainPort{
+		"fabric":   fabricAdapter,
+		"ethereum": ethereumAdapter,
+		"iota":     iotaAdapter,
+	}
+
+	defaultBackend := os.Getenv("BLOCKCHAIN_BACKEND")
+	if defaultBackend == "" {
+		defaultBackend = "fabric"
+	}
+
+	blockchainAdapter := multi.NewAdapter(defaultBackend, blockchainBackends)
 
 	// 2. Application Service (implements Input Port)
 	messageProcessingService := services.NewMessageProcessingService(
@@ -122,7 +141,7 @@ func main() {
 	fmt.Println("\nArchitecture Layers:")
 	fmt.Println("  Domain: entities.V2XMessage, usecases.ProcessMessage")
 	fmt.Println("  Application: services.MessageProcessingService")
-	fmt.Println("  Infrastructure: SecurityAdapter, BlockchainAdapter, RestAdapter, GrpcAdapter")
+	fmt.Println("  Infrastructure: SecurityAdapter, Fabric/Ethereum/IOTA Adapters, MultiBlockchainAdapter, RestAdapter, GrpcAdapter")
 	fmt.Println("\nProtocols:")
 	fmt.Printf("  - REST: http://localhost%s\n", restPort)
 	fmt.Printf("  - gRPC: localhost%s\n", grpcPort)

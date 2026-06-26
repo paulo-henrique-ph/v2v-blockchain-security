@@ -78,7 +78,14 @@ func (uc *ProcessMessageUseCase) Execute(message *entities.V2XMessage) (*ports.P
 
 	// Business Rule: Critical messages submit immediately
 	if message.IsCritical() {
-		txHash, err := uc.blockchainPort.SubmitTransaction(message.ToTransaction())
+		transaction := message.ToTransaction()
+		if message.Metadata != nil {
+			if targetBackend, ok := message.Metadata["targetBackend"].(string); ok && targetBackend != "" {
+				transaction["targetBackend"] = targetBackend
+			}
+		}
+
+		txHash, err := uc.blockchainPort.SubmitTransaction(transaction)
 		if err != nil {
 			result.Success = false
 			result.Error = "Blockchain submission error"
