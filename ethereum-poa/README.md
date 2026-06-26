@@ -11,6 +11,8 @@ ethereum-poa/
 ├── migrations/       # Truffle migration scripts
 ├── config/           # Network configuration (genesis.json)
 ├── test/             # Smart contract tests
+├── test-hardhat/     # Hardhat migration smoke tests
+├── hardhat.config.js # Hardhat configuration (incremental migration)
 ├── truffle-config.js # Truffle configuration
 └── package.json      # NPM dependencies
 ```
@@ -68,6 +70,14 @@ npm run compile
 npm run migrate
 ```
 
+`npm run migrate` uses Hardhat by default and writes deployment metadata to `config/deployment.json`.
+
+Use Truffle fallback deployment if needed:
+
+```bash
+npm run migrate:truffle
+```
+
 ## Usage
 
 ### Client API
@@ -110,10 +120,38 @@ const alertCount = await client.getAlertCount();
 
 ## Testing
 
-Run smart contract tests:
+Run smart contract tests (default Hardhat flow):
 
 ```bash
 npm test
+```
+
+Use Truffle fallback commands during migration if needed:
+
+```bash
+npm run compile:truffle
+npm run test:truffle
+```
+
+Run incremental Hardhat checks (keeps Truffle flow unchanged):
+
+```bash
+npm run hh:clean
+npm run hh:compile
+npm run hh:test:smoke
+```
+
+Run migrated Hardhat contract tests:
+
+```bash
+npm run test:hardhat
+```
+
+Run migration parity checks before changing default toolchain commands:
+
+```bash
+npm run parity:compile
+npm run parity:test
 ```
 
 ## Smart Contracts
