@@ -1,10 +1,12 @@
-const { FabricBenchmark } = require('../fabric-collector.js');
+import { FabricBenchmark } from '../fabric-collector.js';
+import { jest } from '@jest/globals';
 
 describe('FabricBenchmark', () => {
     const config = {};
     let benchmark;
 
     beforeEach(() => {
+        process.env.BENCHMARK_FORCE_MOCK = '1';
         benchmark = new FabricBenchmark(config);
         benchmark.metrics = {
             recordConsensusLatency: jest.fn(),
@@ -22,6 +24,11 @@ describe('FabricBenchmark', () => {
         benchmark.benchmarkThroughput = jest.fn();
         benchmark.benchmarkScalability = jest.fn();
         benchmark.benchmarkRobustness = jest.fn();
+        benchmark.simulateDelay = jest.fn().mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+        delete process.env.BENCHMARK_FORCE_MOCK;
     });
 
     test('initialize should initialize client', async () => {

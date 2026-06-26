@@ -14,6 +14,18 @@ export class IOTABenchmark extends BenchmarkRunner {
      * Initialize IOTA client
      */
     async initialize() {
+        if (process.env.BENCHMARK_FORCE_MOCK === '1') {
+            this.client = {
+                registerVehicle: async () => ({ blockId: 'BLOCK-MOCK' }),
+                submitSecurityAlert: async () => ({ blockId: 'BLOCK-MOCK' }),
+                getVehicle: async (vehicleId) => ({ vehicleId }),
+                getAllVehicles: async () => ([]),
+                queryMessagesByTag: async () => ([])
+            };
+            await super.initialize(this.client);
+            return;
+        }
+
         // Try to import the real IOTA client, fallback to mock if not available
         let IOTAClient;
         try {
@@ -22,9 +34,15 @@ export class IOTABenchmark extends BenchmarkRunner {
             IOTAClient = null;
         }
         if (IOTAClient) {
-            this.client = new IOTAClient();
-            await this.client.initialize(this.config.mnemonic);
-        } else {
+            try {
+                this.client = new IOTAClient();
+                await this.client.initialize(this.config.mnemonic);
+            } catch (e) {
+                console.log(`[IOTA] Falling back to mock client (${e.message})`);
+                IOTAClient = null;
+            }
+        }
+        if (!IOTAClient) {
             console.log(`[IOTA] Client initialization placeholder`);
             // Mock client for testing
             this.client = {

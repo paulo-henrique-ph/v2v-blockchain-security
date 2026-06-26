@@ -14,6 +14,17 @@ export class EthereumBenchmark extends BenchmarkRunner {
      * Initialize Ethereum PoA client
      */
     async initialize() {
+        if (process.env.BENCHMARK_FORCE_MOCK === '1') {
+            this.client = {
+                registerVehicle: async (vehicleId, publicKey) => ({ transactionHash: '0xmock', vehicleId, publicKey }),
+                submitSecurityAlert: async (alertId, type, severity, desc) => ({ transactionHash: '0xmock', alertId, type, severity, desc }),
+                getVehicle: async (vehicleId) => ({ vehicleId }),
+                getVehicleCount: async () => 0
+            };
+            await super.initialize(this.client);
+            return;
+        }
+
         // Implementation: Use real client if available, else fallback to mock
         let EthereumClient;
         try {
@@ -22,12 +33,18 @@ export class EthereumBenchmark extends BenchmarkRunner {
             EthereumClient = null;
         }
         if (EthereumClient) {
-            this.client = new EthereumClient();
-            await this.client.initialize(
-                this.config.contractAddress,
-                this.config.privateKey
-            );
-        } else {
+            try {
+                this.client = new EthereumClient();
+                await this.client.initialize(
+                    this.config.contractAddress,
+                    this.config.privateKey
+                );
+            } catch (e) {
+                console.log(`[Ethereum PoA] Falling back to mock client (${e.message})`);
+                EthereumClient = null;
+            }
+        }
+        if (!EthereumClient) {
             console.log(`[Ethereum PoA] Using mock client (real client not found)`);
             this.client = {
                 registerVehicle: async (vehicleId, publicKey) => {

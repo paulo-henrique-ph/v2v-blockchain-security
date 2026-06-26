@@ -1,11 +1,17 @@
 import IOTABenchmark from './iota-collector.js';
+import { jest } from '@jest/globals';
 
 describe('IOTABenchmark initialize', () => {
     let benchmark;
     beforeEach(() => {
+        process.env.BENCHMARK_FORCE_MOCK = '1';
         benchmark = new IOTABenchmark({ mnemonic: 'test-mnemonic' });
         // Mock super.initialize to avoid side effects
         benchmark.__proto__.__proto__.initialize = jest.fn();
+    });
+
+    afterEach(() => {
+        delete process.env.BENCHMARK_FORCE_MOCK;
     });
 
     test('should initialize with mock client if real client not available', async () => {

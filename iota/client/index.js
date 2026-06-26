@@ -1,4 +1,4 @@
-import { Client, utf8ToHex, hexToUtf8 } from '@iota/sdk';
+import { Client, utf8ToHex, hexToUtf8 } from './sdk.js';
 
 /**
  * IOTA Client for ITS Security System

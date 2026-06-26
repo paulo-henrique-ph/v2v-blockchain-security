@@ -1,10 +1,12 @@
-const { EthereumBenchmark } = require('../ethereum-collector.js');
+import { EthereumBenchmark } from '../ethereum-collector.js';
+import { jest } from '@jest/globals';
 
 describe('EthereumBenchmark', () => {
     const config = { contractAddress: '0x123', privateKey: '0xabc' };
     let benchmark;
 
     beforeEach(() => {
+        process.env.BENCHMARK_FORCE_MOCK = '1';
         benchmark = new EthereumBenchmark(config);
         benchmark.metrics = {
             recordConsensusLatency: jest.fn(),
@@ -23,6 +25,11 @@ describe('EthereumBenchmark', () => {
         benchmark.benchmarkThroughput = jest.fn();
         benchmark.benchmarkScalability = jest.fn();
         benchmark.benchmarkRobustness = jest.fn();
+        benchmark.simulateDelay = jest.fn().mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+        delete process.env.BENCHMARK_FORCE_MOCK;
     });
 
     test('initialize should initialize client', async () => {

@@ -1,12 +1,7 @@
 import { jest } from '@jest/globals';
 import IOTAClient from '../client/index.js';
 
-// Mock @iota/sdk
-jest.mock('@iota/sdk', () => ({
-    Client: jest.fn(),
-    utf8ToHex: jest.fn((str) => Buffer.from(str).toString('hex')),
-    hexToUtf8: jest.fn((hex) => Buffer.from(hex, 'hex').toString('utf8'))
-}));
+import { Client } from '../client/sdk.js';
 
 describe('IOTAClient', () => {
     let iotaClient;
@@ -21,7 +16,6 @@ describe('IOTAClient', () => {
             getBlocksByTag: jest.fn()
         };
 
-        const { Client } = require('@iota/sdk');
         Client.mockImplementation(() => mockClient);
 
         iotaClient = new IOTAClient('https://test.node.url');

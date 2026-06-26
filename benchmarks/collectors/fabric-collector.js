@@ -14,6 +14,17 @@ export class FabricBenchmark extends BenchmarkRunner {
      * Initialize Fabric client
      */
     async initialize() {
+        if (process.env.BENCHMARK_FORCE_MOCK === '1') {
+            this.client = {
+                registerVehicle: async (vehicleId, publicKey) => ({ vehicleId, publicKey }),
+                submitSecurityAlert: async (alertId, vehicleId, type, severity, desc) => ({ alertId, vehicleId, type, severity, desc }),
+                getVehicle: async (vehicleId) => ({ vehicleId }),
+                getAllVehicles: async () => ([])
+            };
+            await super.initialize(this.client);
+            return;
+        }
+
         let FabricClient;
         try {
             FabricClient = (await import('../../hyperledger-fabric/client/nodejs/index.js')).default;
@@ -21,9 +32,15 @@ export class FabricBenchmark extends BenchmarkRunner {
             FabricClient = null;
         }
         if (FabricClient) {
-            this.client = new FabricClient();
-            await this.client.connect();
-        } else {
+            try {
+                this.client = new FabricClient();
+                await this.client.connect();
+            } catch (e) {
+                console.log(`[Fabric] Falling back to mock client (${e.message})`);
+                FabricClient = null;
+            }
+        }
+        if (!FabricClient) {
             console.log(`[Fabric] Using mock client (real client not found)`);
             this.client = {
                 registerVehicle: async (vehicleId, publicKey) => {

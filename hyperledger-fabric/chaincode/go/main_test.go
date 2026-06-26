@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"testing"
 	"time"
 
@@ -25,6 +24,7 @@ func (m *MockTransactionContext) GetStub() shim.ChaincodeStubInterface {
 
 // MockStub is a mock for ChaincodeStubInterface
 type MockStub struct {
+	shim.ChaincodeStubInterface
 	mock.Mock
 	state map[string][]byte
 }
