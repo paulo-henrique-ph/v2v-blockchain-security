@@ -1,0 +1,17 @@
+{
+  "name": "simulation-integration-bridges",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bridge processes that expose Fabric, Ethereum, and IOTA simulation submit endpoints.",
+  "scripts": {
+    "start:fabric": "node fabric-bridge.js",
+    "start:ethereum": "node ethereum-bridge.js",
+    "start:iota": "node iota-bridge.js",
+    "start:all": "node start-bridges.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
