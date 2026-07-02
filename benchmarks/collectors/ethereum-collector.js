@@ -30,6 +30,7 @@ export class EthereumBenchmark extends BenchmarkRunner {
         try {
             EthereumClient = (await import('../../ethereum-poa/client/index.js')).default;
         } catch (e) {
+            console.log(`[Ethereum PoA] Real client import failed (${e.message})`);
             EthereumClient = null;
         }
         if (EthereumClient) {
@@ -50,12 +51,12 @@ export class EthereumBenchmark extends BenchmarkRunner {
                 registerVehicle: async (vehicleId, publicKey) => {
                     await this.simulateDelay(100, 300);
                     // Use parameters to avoid unused warnings
-                    return { transactionHash: '0x' + Math.random().toString(16).substr(2), vehicleId, publicKey };
+                    return { transactionHash: '0x' + Math.random().toString(16).slice(2), vehicleId, publicKey };
                 },
                 submitSecurityAlert: async (alertId, type, severity, desc) => {
                     await this.simulateDelay(100, 300);
                     // Use parameters to avoid unused warnings
-                    return { transactionHash: '0x' + Math.random().toString(16).substr(2), alertId, type, severity, desc };
+                    return { transactionHash: '0x' + Math.random().toString(16).slice(2), alertId, type, severity, desc };
                 },
                 getVehicle: async (vehicleId) => {
                     await this.simulateDelay(20, 80);

@@ -28,10 +28,10 @@ program
 const options = program.opts();
 
 const config = {
-    testTransactions: parseInt(options.transactions),
-    concurrency: parseInt(options.concurrency),
-    duration: parseInt(options.duration) * 1000,
-    warmupTransactions: parseInt(options.warmup)
+    testTransactions: Number.parseInt(options.transactions, 10),
+    concurrency: Number.parseInt(options.concurrency, 10),
+    duration: Number.parseInt(options.duration, 10) * 1000,
+    warmupTransactions: Number.parseInt(options.warmup, 10)
 };
 
 console.log('Benchmark Configuration:', config);
@@ -56,39 +56,35 @@ async function runBenchmark(platform) {
     return await benchmark.run();
 }
 
-async function main() {
-    const platform = options.platform.toLowerCase();
+const platform = options.platform.toLowerCase();
 
-    try {
-        if (platform === 'all') {
-            console.log('Running benchmarks for all platforms...\n');
+try {
+    if (platform === 'all') {
+        console.log('Running benchmarks for all platforms...\n');
 
-            for (const p of ['fabric', 'ethereum', 'iota']) {
-                console.log(`\n${'#'.repeat(80)}`);
-                console.log(`# Running ${p.toUpperCase()} Benchmark`);
-                console.log(`${'#'.repeat(80)}\n`);
+        for (const p of ['fabric', 'ethereum', 'iota']) {
+            console.log(`\n${'#'.repeat(80)}`);
+            console.log(`# Running ${p.toUpperCase()} Benchmark`);
+            console.log(`${'#'.repeat(80)}\n`);
 
-                await runBenchmark(p);
+            await runBenchmark(p);
 
-                // Wait between platforms
-                await new Promise(resolve => setTimeout(resolve, 5000));
-            }
-
-            console.log('\n✅ All benchmarks completed!');
-        } else {
-            await runBenchmark(platform);
-            console.log('\n✅ Benchmark completed!');
+            // Wait between platforms
+            await new Promise(resolve => setTimeout(resolve, 5000));
         }
 
-        console.log('\nNext steps:');
-        console.log('  - Run: npm run analyze');
-        console.log('  - Or: npm run report');
-
-    } catch (error) {
-        console.error('❌ Benchmark failed:', error.message);
-        console.error(error.stack);
-        process.exit(1);
+        console.log('\n✅ All benchmarks completed!');
+    } else {
+        await runBenchmark(platform);
+        console.log('\n✅ Benchmark completed!');
     }
-}
 
-main();
+    console.log('\nNext steps:');
+    console.log('  - Run: npm run analyze');
+    console.log('  - Or: npm run report');
+
+} catch (error) {
+    console.error('❌ Benchmark failed:', error.message);
+    console.error(error.stack);
+    process.exit(1);
+}

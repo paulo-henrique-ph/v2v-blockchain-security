@@ -5,8 +5,8 @@
  * Generates comprehensive markdown report with visualizations
  */
 
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createObjectCsvWriter } from 'csv-writer';
 
 class ReportGenerator {
@@ -32,7 +32,7 @@ class ReportGenerator {
 
             const files = fs.readdirSync(platformDir)
                 .filter(f => f.startsWith('summary-') && f.endsWith('.json'))
-                .sort()
+                .sort((a, b) => a.localeCompare(b))
                 .reverse();
 
             if (files.length > 0) {
@@ -303,16 +303,12 @@ Based on research requirements:
     }
 }
 
-async function main() {
-    const generator = new ReportGenerator();
+const generator = new ReportGenerator();
 
-    try {
-        await generator.generate();
-    } catch (error) {
-        console.error('❌ Report generation failed:', error.message);
-        console.error(error.stack);
-        process.exit(1);
-    }
+try {
+    await generator.generate();
+} catch (error) {
+    console.error('❌ Report generation failed:', error.message);
+    console.error(error.stack);
+    process.exit(1);
 }
-
-main();

@@ -3,8 +3,8 @@
  * Analyzes and compares benchmark results across platforms
  */
 
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export class ComparativeAnalysis {
     constructor() {
@@ -29,7 +29,7 @@ export class ComparativeAnalysis {
             // Find most recent summary file
             const files = fs.readdirSync(platformDir)
                 .filter(f => f.startsWith('summary-') && f.endsWith('.json'))
-                .sort()
+                .sort((a, b) => a.localeCompare(b))
                 .reverse();
 
             if (files.length === 0) {
@@ -153,20 +153,20 @@ export class ComparativeAnalysis {
 
         // Define criteria weights (from docs/06-comparacao-plataformas.puml)
         const weights = {
-            performance: 0.30,
+            performance: 0.3,
             privacy: 0.25,
-            governance: 0.20,
+            governance: 0.2,
             cost: 0.15,
-            maturity: 0.10
+            maturity: 0.1
         };
 
         // Platform characteristics (from documentation)
         const characteristics = {
             'hyperledger-fabric': {
                 performance: 0.9,      // High TPS (1000-3500), low latency
-                privacy: 1.0,          // Very high (private channels)
-                governance: 1.0,       // Full control (consortium)
-                cost: 1.0,             // Zero transaction fees
+                privacy: 1,            // Very high (private channels)
+                governance: 1,         // Full control (consortium)
+                cost: 1,               // Zero transaction fees
                 maturity: 0.9          // Enterprise grade
             },
             'ethereum-poa': {
@@ -180,7 +180,7 @@ export class ComparativeAnalysis {
                 performance: 0.9,      // High TPS (1000+)
                 privacy: 0.3,          // Low (public)
                 governance: 0.5,       // Limited for consortiums
-                cost: 1.0,             // Zero fees
+                cost: 1,               // Zero fees
                 maturity: 0.6          // Growing but less mature
             }
         };

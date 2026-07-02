@@ -26,7 +26,7 @@ export const ITSScenarios = {
             description: 'Emergency braking detected ahead',
             location: {
                 lat: 40.7128 + (Math.random() * 0.01),
-                lon: -74.0060 + (Math.random() * 0.01)
+                lon: -74.006 + (Math.random() * 0.01)
             },
             speed: Math.floor(Math.random() * 30) + 40, // 40-70 km/h
             timestamp: Date.now(),
@@ -67,7 +67,7 @@ export const ITSScenarios = {
             location: {
                 intersection: `INT-${Math.floor(Math.random() * 100)}`,
                 lat: 40.7128 + (Math.random() * 0.01),
-                lon: -74.0060 + (Math.random() * 0.01)
+                lon: -74.006 + (Math.random() * 0.01)
             },
             timestamp: Date.now(),
             validUntil: Date.now() + 60000 // 1 minute
@@ -107,7 +107,7 @@ export const ITSScenarios = {
             location: {
                 segment: `ROAD-${Math.floor(Math.random() * 1000)}`,
                 lat: 40.7128 + (Math.random() * 0.01),
-                lon: -74.0060 + (Math.random() * 0.01)
+                lon: -74.006 + (Math.random() * 0.01)
             },
             timestamp: Date.now(),
             validFor: 300000 // 5 minutes
@@ -131,18 +131,18 @@ export const ITSScenarios = {
         frequency: 'ONE_TIME',
         messageSize: 1024, // bytes
         maxLatency: 5000, // ms
-        reliability: 1.0, // 100%
+        reliability: 1, // 100%
 
         generateMessage: (vehicleId, publicKey) => ({
             type: 'VEHICLE_REGISTRATION',
             vehicleId: vehicleId,
-            publicKey: publicKey || `0x${Math.random().toString(16).substr(2, 64)}`,
+            publicKey: publicKey || `0x${Math.random().toString(16).slice(2, 66)}`,
             vehicleType: ['car', 'truck', 'bus', 'motorcycle'][Math.floor(Math.random() * 4)],
             manufacturer: ['OEM-A', 'OEM-B', 'OEM-C'][Math.floor(Math.random() * 3)],
             model: `Model-${Math.floor(Math.random() * 10)}`,
             year: 2020 + Math.floor(Math.random() * 5),
             credentials: {
-                certificate: 'CERT-' + Math.random().toString(36).substr(2, 16),
+                certificate: 'CERT-' + Math.random().toString(36).slice(2, 18),
                 issuer: 'PKI-Authority',
                 validUntil: Date.now() + (365 * 24 * 60 * 60 * 1000) // 1 year
             },
@@ -168,7 +168,7 @@ export const ITSScenarios = {
         frequency: 'PERIODIC', // Every 10-30 seconds
         messageSize: 2048, // bytes
         maxLatency: 2000, // ms
-        reliability: 0.90, // 90%
+        reliability: 0.9, // 90%
 
         generateMessage: (vehicleId, sequence) => ({
             type: 'TELEMETRY_DATA',
@@ -195,7 +195,7 @@ export const ITSScenarios = {
             },
             location: {
                 lat: 40.7128 + (Math.random() * 0.01),
-                lon: -74.0060 + (Math.random() * 0.01)
+                lon: -74.006 + (Math.random() * 0.01)
             },
             timestamp: Date.now()
         }),

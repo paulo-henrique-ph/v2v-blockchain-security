@@ -4,8 +4,8 @@
  */
 
 import MetricsCollector from './metrics.js';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export class BenchmarkRunner {
     constructor(platform, config = {}) {
@@ -198,14 +198,20 @@ export class BenchmarkRunner {
                 await this.client.registerVehicle('', ''); // Empty ID
                 rejectedCount++;
             } catch (error) {
-                // Expected to fail
+                this.metrics.errors.push({
+                    timestamp: Date.now(),
+                    error: error.message
+                });
             }
 
             try {
                 await this.client.getVehicle('NON-EXISTENT-VEHICLE');
                 // Should return null or error
             } catch (error) {
-                // Expected behavior
+                this.metrics.errors.push({
+                    timestamp: Date.now(),
+                    error: error.message
+                });
             }
         }
 

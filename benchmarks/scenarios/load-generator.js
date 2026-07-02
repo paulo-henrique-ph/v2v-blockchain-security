@@ -3,8 +3,6 @@
  * Generates configurable load patterns for stress testing
  */
 
-import { ScenarioGenerator } from './its-scenarios.js';
-
 export class LoadGenerator {
     constructor(client, config = {}) {
         this.client = client;
@@ -221,7 +219,7 @@ export class LoadGenerator {
      * Get collected metrics
      */
     getMetrics() {
-        const latencies = this.metrics.latencies.sort((a, b) => a - b);
+        const latencies = this.metrics.latencies.toSorted((a, b) => a - b);
         const avgLatency = latencies.length > 0
             ? latencies.reduce((a, b) => a + b, 0) / latencies.length
             : 0;
@@ -235,7 +233,7 @@ export class LoadGenerator {
                 : 0,
             latency: {
                 min: latencies[0] || 0,
-                max: latencies[latencies.length - 1] || 0,
+                max: latencies.at(-1) || 0,
                 avg: avgLatency,
                 p50: latencies[Math.floor(latencies.length * 0.5)] || 0,
                 p95: latencies[Math.floor(latencies.length * 0.95)] || 0,

@@ -31,6 +31,7 @@ export class IOTABenchmark extends BenchmarkRunner {
         try {
             IOTAClient = (await import('../../iota/client/index.js')).default;
         } catch (e) {
+            console.log(`[IOTA] Real client import failed (${e.message})`);
             IOTAClient = null;
         }
         if (IOTAClient) {
@@ -48,11 +49,11 @@ export class IOTABenchmark extends BenchmarkRunner {
             this.client = {
                 registerVehicle: async (vehicleId, publicKey) => {
                     await this.simulateDelay(30, 100);
-                    return { blockId: 'BLOCK-' + Math.random().toString(36).substr(2, 9) };
+                    return { blockId: 'BLOCK-' + Math.random().toString(36).slice(2, 11) };
                 },
                 submitSecurityAlert: async (alertId, vehicleId, type, severity, desc) => {
                     await this.simulateDelay(30, 100);
-                    return { blockId: 'BLOCK-' + Math.random().toString(36).substr(2, 9) };
+                    return { blockId: 'BLOCK-' + Math.random().toString(36).slice(2, 11) };
                 },
                 getVehicle: async (vehicleId) => {
                     await this.simulateDelay(100, 300);
