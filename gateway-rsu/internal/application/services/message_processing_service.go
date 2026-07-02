@@ -14,6 +14,7 @@ import (
 	"github.com/phgp/v2x-gateway-rsu/pkg/telemetry"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // MessageProcessingService implements MessageProcessingPort
@@ -57,24 +58,8 @@ func (s *MessageProcessingService) ProcessMessage(messageDTO map[string]interfac
 	// Extract message details for tracing
 	messageID := fmt.Sprintf("%v", messageDTO["messageId"])
 	messageType := fmt.Sprintf("%v", messageDTO["messageType"])
-	priority := 0
-	if p, ok := messageDTO["priority"].(int); ok {
-		priority = p
-	}
-	targetBackend := "unspecified"
-	if backend, ok := messageDTO["targetBackend"].(string); ok && backend != "" {
-		targetBackend = backend
-	}
-	if metadata, ok := messageDTO["metadata"].(map[string]interface{}); ok {
-		if backend, ok := metadata["targetBackend"].(string); ok && backend != "" {
-			targetBackend = backend
-		}
-	}
-	if metadata, ok := messageDTO["metadata"].(map[string]string); ok {
-		if backend, ok := metadata["targetBackend"]; ok && backend != "" {
-			targetBackend = backend
-		}
-	}
+	priority := extractPriority(messageDTO)
+	targetBackend := resolveTargetBackend(messageDTO)
 
 	// Set span attributes
 	telemetry.SetSpanAttributes(ctx,
@@ -92,12 +77,7 @@ func (s *MessageProcessingService) ProcessMessage(messageDTO map[string]interfac
 		span.SetStatus(codes.Error, "Failed to convert DTO to entity")
 		telemetry.RecordError(ctx, "dto_conversion_error", "message_processing_service")
 
-		return &ports.ProcessingResult{
-			Success:   false,
-			Error:     err.Error(),
-			MessageID: messageID,
-			Timestamp: time.Now().Format(time.RFC3339),
-		}, err
+		return buildErrorResult(messageID, err), err
 	}
 
 	telemetry.AddSpanEvent(ctx, "message.converted")
@@ -111,27 +91,7 @@ func (s *MessageProcessingService) ProcessMessage(messageDTO map[string]interfac
 		telemetry.SetSpanAttributes(ctx, attribute.String("blockchain.backend", result.Backend))
 	}
 
-	// Update statistics
-	if result.Success {
-		atomic.AddUint64(&s.stats.TotalValidated, 1)
-		if result.Status == "submitted" {
-			atomic.AddUint64(&s.stats.TotalSubmitted, 1)
-		} else if result.Status == "aggregated" {
-			atomic.AddUint64(&s.stats.TotalAggregated, 1)
-		}
-		span.SetStatus(codes.Ok, "Message processed successfully")
-		telemetry.AddSpanEvent(ctx, "message.processed",
-			attribute.String("status", result.Status),
-			attribute.String("tx_hash", result.TxHash),
-		)
-	} else {
-		atomic.AddUint64(&s.stats.TotalRejected, 1)
-		span.SetStatus(codes.Error, result.Reason)
-		if err != nil {
-			span.RecordError(err)
-			telemetry.RecordError(ctx, "processing_error", "message_processing_service")
-		}
-	}
+	s.updateStatsAndTrace(ctx, span, result, err)
 
 	// Record metrics
 	telemetry.RecordMessage(ctx, messageType, priority, result.Success)
@@ -139,6 +99,86 @@ func (s *MessageProcessingService) ProcessMessage(messageDTO map[string]interfac
 	telemetry.RecordProcessingDuration(ctx, latencyMs, "process_message")
 
 	return result, err
+}
+
+func extractPriority(messageDTO map[string]interface{}) int {
+	if priority, ok := messageDTO["priority"].(int); ok {
+		return priority
+	}
+
+	return 0
+}
+
+func resolveTargetBackend(messageDTO map[string]interface{}) string {
+	targetBackend := "unspecified"
+	if backend, ok := messageDTO["targetBackend"].(string); ok && backend != "" {
+		targetBackend = backend
+	}
+
+	if metadata, ok := messageDTO["metadata"].(map[string]interface{}); ok {
+		if backend, ok := metadata["targetBackend"].(string); ok && backend != "" {
+			targetBackend = backend
+		}
+	}
+
+	if metadata, ok := messageDTO["metadata"].(map[string]string); ok {
+		if backend, ok := metadata["targetBackend"]; ok && backend != "" {
+			targetBackend = backend
+		}
+	}
+
+	return targetBackend
+}
+
+func buildErrorResult(messageID string, err error) *ports.ProcessingResult {
+	return &ports.ProcessingResult{
+		Success:   false,
+		Error:     err.Error(),
+		MessageID: messageID,
+		Timestamp: time.Now().Format(time.RFC3339),
+	}
+}
+
+func (s *MessageProcessingService) updateStatsAndTrace(
+	ctx context.Context,
+	span trace.Span,
+	result *ports.ProcessingResult,
+	err error,
+) {
+	if result.Success {
+		s.recordSuccess(ctx, span, result)
+		return
+	}
+
+	atomic.AddUint64(&s.stats.TotalRejected, 1)
+	span.SetStatus(codes.Error, result.Reason)
+	if err != nil {
+		span.RecordError(err)
+		telemetry.RecordError(ctx, "processing_error", "message_processing_service")
+	}
+}
+
+func (s *MessageProcessingService) recordSuccess(
+	ctx context.Context,
+	span trace.Span,
+	result *ports.ProcessingResult,
+) {
+	atomic.AddUint64(&s.stats.TotalValidated, 1)
+	s.recordStatusCounters(result.Status)
+	span.SetStatus(codes.Ok, "Message processed successfully")
+	telemetry.AddSpanEvent(ctx, "message.processed",
+		attribute.String("status", result.Status),
+		attribute.String("tx_hash", result.TxHash),
+	)
+}
+
+func (s *MessageProcessingService) recordStatusCounters(status string) {
+	switch status {
+	case "submitted":
+		atomic.AddUint64(&s.stats.TotalSubmitted, 1)
+	case "aggregated":
+		atomic.AddUint64(&s.stats.TotalAggregated, 1)
+	}
 }
 
 // ProcessBatch processes multiple messages

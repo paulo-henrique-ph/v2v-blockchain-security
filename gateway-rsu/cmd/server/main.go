@@ -61,11 +61,13 @@ var supportedBlockchainBackends = map[string]struct{}{
 	"iota":     {},
 }
 
+const bannerSeparator = "==========================================="
+
 func main() {
-	fmt.Println("===========================================")
+	fmt.Println(bannerSeparator)
 	fmt.Println("V2X Gateway RSU - Golang Implementation")
 	fmt.Println("Hexagonal Architecture (Ports & Adapters)")
-	fmt.Println("===========================================")
+	fmt.Println(bannerSeparator)
 
 	// Initialize OpenTelemetry
 	telemetryConfig := telemetry.DefaultConfig()
@@ -157,7 +159,7 @@ func main() {
 	fmt.Printf("  - Metrics (Prometheus): http://localhost%s/metrics\n", restPort)
 	fmt.Printf("  - Traces (OTLP): %s\n", telemetryConfig.OTLPEndpoint)
 	fmt.Println("\nAll systems operational")
-	fmt.Println("===========================================")
+	fmt.Println(bannerSeparator)
 
 	// Wait for interrupt signal to gracefully shutdown
 	sigChan := make(chan os.Signal, 1)

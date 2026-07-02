@@ -7,6 +7,11 @@ import (
 	"github.com/phgp/v2x-gateway-rsu/internal/application/ports"
 )
 
+const (
+	contentTypeHeader = "Content-Type"
+	jsonContentType   = "application/json"
+)
+
 type RestAdapter struct {
 	messageProcessingService ports.MessageProcessingPort
 }
@@ -57,7 +62,7 @@ func (r *RestAdapter) HandleV2XMessage(w http.ResponseWriter, req *http.Request)
 		statusCode = http.StatusAccepted
 	}
 
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(statusCode)
 	json.NewEncoder(w).Encode(result)
 }
@@ -71,7 +76,7 @@ func (r *RestAdapter) HandleV2XMessage(w http.ResponseWriter, req *http.Request)
 // @Router /stats [get]
 func (r *RestAdapter) HandleGetStats(w http.ResponseWriter, req *http.Request) {
 	stats, _ := r.messageProcessingService.GetStatistics()
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	json.NewEncoder(w).Encode(stats)
 }
 
@@ -84,7 +89,7 @@ func (r *RestAdapter) HandleGetStats(w http.ResponseWriter, req *http.Request) {
 // @Router /health [get]
 func (r *RestAdapter) HandleHealthCheck(w http.ResponseWriter, req *http.Request) {
 	health, _ := r.messageProcessingService.HealthCheck()
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	json.NewEncoder(w).Encode(health)
 }
 

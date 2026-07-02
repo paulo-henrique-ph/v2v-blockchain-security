@@ -11,6 +11,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
+const bannerSeparator = "==========================================="
+
 func main() {
 	// Connect to gRPC server
 	conn, err := grpc.Dial("localhost:50051", grpc.WithTransportCredentials(insecure.NewCredentials()))
@@ -23,9 +25,9 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	fmt.Println("===========================================")
+	fmt.Println(bannerSeparator)
 	fmt.Println("V2X Gateway RSU - gRPC Client Example")
-	fmt.Println("===========================================")
+	fmt.Println(bannerSeparator)
 
 	// 1. Process a single message
 	fmt.Println("1. Processing single V2X message...")
@@ -151,7 +153,7 @@ func main() {
 		log.Fatalf("Failed to close stream: %v", err)
 	}
 
-	fmt.Println("\n===========================================")
+	fmt.Printf("\n%s\n", bannerSeparator)
 	fmt.Println("All gRPC operations completed successfully!")
-	fmt.Println("===========================================")
+	fmt.Println(bannerSeparator)
 }

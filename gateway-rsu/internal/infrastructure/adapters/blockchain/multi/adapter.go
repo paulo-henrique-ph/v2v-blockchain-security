@@ -45,30 +45,9 @@ func (a *Adapter) SubmitTransaction(tx map[string]interface{}) (string, error) {
 }
 
 func (a *Adapter) SubmitBatch(txs []map[string]interface{}) (string, error) {
-	backendName := a.defaultBackend
-	if len(txs) > 0 {
-		resolvedBatchBackend := ""
-		for _, tx := range txs {
-			candidate := ""
-			if value, ok := tx[targetBackendKey].(string); ok && value != "" {
-				candidate = value
-			}
-
-			if candidate == "" {
-				candidate = a.defaultBackend
-			}
-
-			if resolvedBatchBackend == "" {
-				resolvedBatchBackend = candidate
-				continue
-			}
-
-			if candidate != resolvedBatchBackend {
-				return "", fmt.Errorf(errMixedBatchBackends)
-			}
-		}
-
-		backendName = resolvedBatchBackend
+	backendName, err := a.resolveBatchBackend(txs)
+	if err != nil {
+		return "", err
 	}
 
 	backend, err := a.resolveBackend(backendName)
@@ -81,6 +60,37 @@ func (a *Adapter) SubmitBatch(txs []map[string]interface{}) (string, error) {
 	}
 
 	return backend.SubmitBatch(txs)
+}
+
+func (a *Adapter) resolveBatchBackend(txs []map[string]interface{}) (string, error) {
+	resolvedBatchBackend := a.defaultBackend
+	if len(txs) == 0 {
+		return resolvedBatchBackend, nil
+	}
+
+	hasExplicitBackend := false
+	for _, tx := range txs {
+		candidate := resolveTransactionBackend(tx, a.defaultBackend)
+		if !hasExplicitBackend {
+			resolvedBatchBackend = candidate
+			hasExplicitBackend = true
+			continue
+		}
+
+		if candidate != resolvedBatchBackend {
+			return "", fmt.Errorf(errMixedBatchBackends)
+		}
+	}
+
+	return resolvedBatchBackend, nil
+}
+
+func resolveTransactionBackend(tx map[string]interface{}, defaultBackend string) string {
+	if candidate, ok := tx[targetBackendKey].(string); ok && candidate != "" {
+		return candidate
+	}
+
+	return defaultBackend
 }
 
 func (a *Adapter) resolveBackend(backendName string) (ports.BlockchainPort, error) {
