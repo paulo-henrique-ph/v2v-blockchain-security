@@ -9,6 +9,7 @@ This repository includes container definitions for the main runtime modules, wit
 - `ethereum-poa/` (test runner profile)
 - `hyperledger-fabric/client/nodejs/` (test runner profile)
 - `simulation/` (optional tooling shell for Python + SUMO workflows)
+- `simulation/` with OMNeT++ runtime (optional heavy profile)
 
 ## Build Images
 
@@ -56,6 +57,34 @@ The simulation image includes Python analysis dependencies and SUMO tooling. OMN
 
 ```bash
 docker compose -f docker-compose.yml --profile simulation run --rm -it simulation
+```
+
+Generated scenario artifacts are persisted on host at:
+
+- `simulation/sumo/scenarios/`
+
+If `simulation/omnetpp/run-veins` is unavailable, the run completes scenario generation and skips OMNeT++ execution with a warning.
+
+## Simulation Container with OMNeT++ (Heavy Optional Profile)
+
+Use this profile when you want OMNeT++ included in the image for quick runtime checks.
+
+```bash
+docker compose -f docker-compose.yml --profile simulation-omnet build simulation-omnet
+docker compose -f docker-compose.yml --profile simulation-omnet run --rm -it simulation-omnet
+```
+
+Inside the container, verify OMNeT++ tooling:
+
+```bash
+opp_run -h | head -n 5
+sumo --version
+```
+
+If you need a faster build iteration (skip OMNeT++ compile):
+
+```bash
+BUILD_OMNETPP=0 docker compose -f docker-compose.yml --profile simulation-omnet build simulation-omnet
 ```
 
 Inside the container you can run, for example:

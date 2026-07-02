@@ -77,3 +77,26 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
+
+# Simulation generated outputs
+simulation/results/raw/
+simulation/results/pdfs/
+simulation/results/processed/comparison-report*.tex
+simulation/results/processed/comparison-report*.pdf
+simulation/results/processed/*-latency.csv
+simulation/results/processed/latency.csv
+simulation/results/processed/latency-runs.csv
+simulation/results/processed/simulation-analysis-report.md
+simulation/results/processed/simulation-log-analysis.csv
+simulation/results/processed/simulation-log-summary.json
+
+# Keep report template tracked
+!simulation/results/processed/report-template.tex
+
+# Generated SUMO scenarios
+simulation/sumo/scenarios/
+
+# Benchmark generated outputs
+benchmarks/benchmarks/results/
+benchmarks/benchmarks/reports/
+

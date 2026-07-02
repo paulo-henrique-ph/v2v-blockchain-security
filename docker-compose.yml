@@ -104,10 +104,28 @@ services:
     container_name: v2x-simulation
     command: ["bash"]
     volumes:
+      - ./simulation/sumo:/app/sumo
       - ./simulation/results:/app/results
     security_opt:
       - no-new-privileges:true
     profiles: ["simulation"]
+
+  simulation-omnet:
+    build:
+      context: ./simulation
+      dockerfile: Dockerfile.omnet
+      args:
+        OMNETPP_VERSION: ${OMNETPP_VERSION:-omnetpp-6.0}
+        BUILD_OMNETPP: ${BUILD_OMNETPP:-1}
+    image: v2x/simulation-omnet:local
+    container_name: v2x-simulation-omnet
+    command: ["bash"]
+    volumes:
+      - ./simulation/sumo:/app/sumo
+      - ./simulation/results:/app/results
+    security_opt:
+      - no-new-privileges:true
+    profiles: ["simulation-omnet"]
 
 
 

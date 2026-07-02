@@ -5,7 +5,8 @@
 	test-gateway test-fabric test-fabric-chaincode test-fabric-client test-ethereum test-iota test-benchmarks \
 	build-all build-gateway build-fabric-chaincode build-ethereum \
 	docker-config docker-build docker-up docker-down docker-logs \
-	docker-gateway docker-iota docker-ethereum docker-fabric docker-simulation docker-observability
+	docker-gateway docker-iota docker-ethereum docker-fabric docker-simulation docker-simulation-omnet docker-simulation-omnet-fast docker-observability \
+	simulation-analyze simulation-report-pdf simulation-build-report simulation-build-report-gray simulation-clean simulation-clean-all
 
 help:
 	@echo "Available targets:"
@@ -31,7 +32,15 @@ help:
 	@echo "  docker-ethereum         - run ethereum profile tests"
 	@echo "  docker-fabric           - run fabric client profile tests"
 	@echo "  docker-simulation       - open simulation profile shell"
+	@echo "  docker-simulation-omnet - build and open heavy OMNeT++ simulation profile"
+	@echo "  docker-simulation-omnet-fast - build OMNeT++ profile without OMNeT++ compile"
 	@echo "  docker-observability    - start jaeger + otel collector only"
+	@echo "  simulation-analyze      - parse logs and generate analysis CSV artifacts"
+	@echo "  simulation-build-report - generate color plots + LaTeX report artifacts"
+	@echo "  simulation-build-report-gray - generate grayscale plots + LaTeX report artifacts"
+	@echo "  simulation-report-pdf   - compile report PDF via Docker from generated artifacts"
+	@echo "  simulation-clean        - clean generated simulation report artifacts"
+	@echo "  simulation-clean-all    - clean report artifacts and processed analysis outputs"
 
 test:
 	@echo "Use one of the test-* targets or run 'make test-all'."
@@ -107,6 +116,37 @@ docker-fabric:
 docker-simulation:
 	docker compose -f docker-compose.yml --profile simulation run --rm -it simulation
 
+docker-simulation-omnet:
+	docker compose -f docker-compose.yml --profile simulation-omnet build simulation-omnet
+	docker compose -f docker-compose.yml --profile simulation-omnet run --rm -it simulation-omnet
+
+docker-simulation-omnet-fast:
+	BUILD_OMNETPP=0 docker compose -f docker-compose.yml --profile simulation-omnet build simulation-omnet
+	docker compose -f docker-compose.yml --profile simulation-omnet run --rm -it simulation-omnet
+
 docker-observability:
 	docker compose -f docker-compose.yml up -d jaeger otel-collector
+
+# Simulation analysis/report workflows
+simulation-analyze:
+	cd simulation/analysis && python3 parse-results.py && python3 compare-approaches.py
+
+simulation-build-report: simulation-analyze
+	cd simulation/analysis && python3 plot-latency.py && python3 generate-report.py
+
+simulation-build-report-gray: simulation-analyze
+	cd simulation/analysis && FIGURE_STYLE=grayscale python3 plot-latency.py && FIGURE_STYLE=grayscale python3 generate-report.py
+
+simulation-report-pdf: simulation-build-report
+	cd simulation/results/pdfs/build && docker run --rm -v "$$PWD:/work" -w /work texlive/texlive:latest pdflatex -interaction=nonstopmode -halt-on-error comparison-report.tex && cp comparison-report.pdf ..
+
+simulation-clean:
+	rm -f simulation/results/pdfs/*.pdf
+	rm -f simulation/results/pdfs/build/*.aux simulation/results/pdfs/build/*.log simulation/results/pdfs/build/*.out simulation/results/pdfs/build/*.toc
+	rm -f simulation/results/pdfs/build/*.pdf simulation/results/pdfs/build/*.tex
+
+simulation-clean-all: simulation-clean
+	rm -f simulation/results/processed/latency.csv simulation/results/processed/latency-runs.csv
+	rm -f simulation/results/processed/fabric-latency.csv simulation/results/processed/ethereum-latency.csv simulation/results/processed/iota-latency.csv
+	rm -f simulation/results/processed/simulation-analysis-report.md simulation/results/processed/simulation-log-analysis.csv simulation/results/processed/simulation-log-summary.json
 
