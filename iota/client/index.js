@@ -50,16 +50,7 @@ class IOTAClient {
      * @returns {Object} Block ID and message details
      */
     async registerVehicle(vehicleId, publicKey) {
-        const startTime = Date.now();
-        let span = null;
-
         try {
-            // Start tracing span
-            span = this.telemetry?.startSpan('registerVehicle', {
-                'vehicle.id': vehicleId,
-                'blockchain.platform': 'iota-tangle',
-            });
-
             console.log(`Registering vehicle: ${vehicleId}`);
 
             const vehicleData = {
@@ -161,7 +152,7 @@ class IOTAClient {
      */
     async getV2XMessage(messageId) {
         try {
-            const messages = await this.getAllV2XMessages();
+            const messages = await Promise.resolve(this.getAllV2XMessages());
             const found = messages.find(m => m.messageId === messageId);
 
             if (found) {
@@ -190,10 +181,10 @@ class IOTAClient {
         try {
             console.log('Getting all V2X messages');
 
-            const messages = await this.queryMessagesByTag('ITS_V2X');
+            const messages = await Promise.resolve(this.queryMessagesByTag('ITS_V2X'));
 
             return messages
-                .filter(msg => msg.data && msg.data.type === 'V2X_MESSAGE')
+                .filter(msg => msg.data?.type === 'V2X_MESSAGE')
                 .map(msg => ({
                     blockId: msg.blockId,
                     messageId: msg.data.messageId,
@@ -218,7 +209,7 @@ class IOTAClient {
      */
     async queryV2XMessagesByType(messageType) {
         try {
-            const allMessages = await this.getAllV2XMessages();
+            const allMessages = await Promise.resolve(this.getAllV2XMessages());
             const filtered = allMessages.filter(m => m.messageType === messageType);
 
             return {
@@ -239,7 +230,7 @@ class IOTAClient {
      */
     async queryV2XMessagesBySender(senderId) {
         try {
-            const allMessages = await this.getAllV2XMessages();
+            const allMessages = await Promise.resolve(this.getAllV2XMessages());
             const filtered = allMessages.filter(m => m.senderId === senderId);
 
             return {
@@ -394,7 +385,7 @@ class IOTAClient {
             const messages = [];
             for (const blockId of blockIds) {
                 try {
-                    const blockData = await this.queryBlock(blockId);
+                    const blockData = await Promise.resolve(this.queryBlock(blockId));
                     messages.push(blockData);
                 } catch (error) {
                     console.error(`Failed to fetch block ${blockId}: ${error.message}`);
@@ -416,10 +407,10 @@ class IOTAClient {
         try {
             console.log('Getting all registered vehicles');
 
-            const messages = await this.queryMessagesByTag('ITS_VEHICLE');
+            const messages = await Promise.resolve(this.queryMessagesByTag('ITS_VEHICLE'));
 
             return messages
-                .filter(msg => msg.data && msg.data.type === 'VEHICLE_REGISTRATION')
+                .filter(msg => msg.data?.type === 'VEHICLE_REGISTRATION')
                 .map(msg => ({
                     blockId: msg.blockId,
                     vehicleId: msg.data.vehicleId,
@@ -440,10 +431,10 @@ class IOTAClient {
         try {
             console.log('Getting all security alerts');
 
-            const messages = await this.queryMessagesByTag('ITS_ALERT');
+            const messages = await Promise.resolve(this.queryMessagesByTag('ITS_ALERT'));
 
             return messages
-                .filter(msg => msg.data && msg.data.type === 'SECURITY_ALERT')
+                .filter(msg => msg.data?.type === 'SECURITY_ALERT')
                 .map(msg => ({
                     blockId: msg.blockId,
                     alertId: msg.data.alertId,
@@ -466,7 +457,7 @@ class IOTAClient {
      */
     async getVehicle(vehicleId) {
         try {
-            const vehicles = await this.getAllVehicles();
+            const vehicles = await Promise.resolve(this.getAllVehicles());
             return vehicles.find(v => v.vehicleId === vehicleId) || null;
         } catch (error) {
             console.error(`Failed to get vehicle: ${error.message}`);
@@ -481,7 +472,7 @@ class IOTAClient {
      */
     async getSecurityAlert(alertId) {
         try {
-            const alerts = await this.getAllSecurityAlerts();
+            const alerts = await Promise.resolve(this.getAllSecurityAlerts());
             return alerts.find(a => a.alertId === alertId) || null;
         } catch (error) {
             console.error(`Failed to get security alert: ${error.message}`);

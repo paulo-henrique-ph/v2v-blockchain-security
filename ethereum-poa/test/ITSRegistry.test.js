@@ -145,7 +145,7 @@ contract("ITSRegistry", (accounts) => {
             const priority = 1; // High
 
             // Act
-            const result = await registry.submitV2XMessage(
+            await registry.submitV2XMessage(
                 messageId,
                 messageHash,
                 messageType,
@@ -170,7 +170,7 @@ contract("ITSRegistry", (accounts) => {
             const priority = 2; // Normal
 
             // Act
-            const result = await registry.submitV2XMessage(
+            await registry.submitV2XMessage(
                 messageId,
                 messageHash,
                 messageType,

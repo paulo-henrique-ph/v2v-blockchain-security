@@ -70,7 +70,7 @@ class FabricClient {
             });
 
             // Get network and contract
-            this.network = await this.gateway.getNetwork(this.channelName);
+            this.network = this.gateway.getNetwork(this.channelName);
             this.contract = this.network.getContract(this.chaincodeName);
 
             this.telemetry.updateGatewayConnections(1);

@@ -1,19 +1,19 @@
 const { expect } = require('chai');
 
+async function expectRevert(txPromise, messageFragment) {
+  try {
+    await txPromise;
+    expect.fail('Expected transaction to revert');
+  } catch (error) {
+    expect(String(error.message)).to.include(messageFragment);
+  }
+}
+
 describe('ITSRegistry (Hardhat) - V2X Message Submission', function () {
   let registry;
   let owner;
   let vehicle1;
   let vehicle2;
-
-  async function expectRevert(txPromise, messageFragment) {
-    try {
-      await txPromise;
-      expect.fail('Expected transaction to revert');
-    } catch (error) {
-      expect(String(error.message)).to.include(messageFragment);
-    }
-  }
 
   beforeEach(async function () {
     [owner, vehicle1, vehicle2] = await ethers.getSigners();
@@ -48,11 +48,14 @@ describe('ITSRegistry (Hardhat) - V2X Message Submission', function () {
       .map((log) => {
         try {
           return registry.interface.parseLog(log);
-        } catch (_error) {
+        } catch (error) {
+          if (!String(error?.message).includes('no matching event')) {
+            throw error;
+          }
           return null;
         }
       })
-      .find((event) => event && event.name === 'V2XMessageSubmitted');
+      .find((event) => event?.name === 'V2XMessageSubmitted');
 
     expect(submittedEvent).to.not.equal(undefined);
     expect(submittedEvent.args.messageId).to.equal(messageId);

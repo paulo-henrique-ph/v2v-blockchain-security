@@ -1,6 +1,6 @@
 const { Web3 } = require('web3');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const EthereumTelemetry = require('./telemetry');
 
 class EthereumPoAClient {
@@ -177,9 +177,9 @@ class EthereumPoAClient {
                     messageType: msg.messageType,
                     senderId: msg.senderId,
                     timestamp: msg.timestamp,
-                    priority: parseInt(msg.priority),
-                    latitude: parseInt(msg.latitude) / 1000000,
-                    longitude: parseInt(msg.longitude) / 1000000,
+                    priority: Number.parseInt(msg.priority, 10),
+                    latitude: Number.parseInt(msg.latitude, 10) / 1000000,
+                    longitude: Number.parseInt(msg.longitude, 10) / 1000000,
                     signature: msg.signature,
                     status: msg.status,
                     blockNumber: msg.blockNumber
@@ -248,7 +248,7 @@ class EthereumPoAClient {
     async getMessageCount() {
         try {
             const count = await this.contract.methods.getMessageCount().call();
-            return parseInt(count);
+            return Number.parseInt(count, 10);
         } catch (error) {
             console.error(`Failed to get message count: ${error.message}`);
             throw error;
@@ -418,7 +418,7 @@ class EthereumPoAClient {
     async getVehicleCount() {
         try {
             const count = await this.contract.methods.getVehicleCount().call();
-            return parseInt(count);
+            return Number.parseInt(count, 10);
         } catch (error) {
             console.error(`Failed to get vehicle count: ${error.message}`);
             throw error;
@@ -431,7 +431,7 @@ class EthereumPoAClient {
     async getAlertCount() {
         try {
             const count = await this.contract.methods.getAlertCount().call();
-            return parseInt(count);
+            return Number.parseInt(count, 10);
         } catch (error) {
             console.error(`Failed to get alert count: ${error.message}`);
             throw error;
