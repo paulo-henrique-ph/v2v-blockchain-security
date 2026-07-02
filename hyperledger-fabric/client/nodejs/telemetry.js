@@ -2,7 +2,6 @@
 // Provides distributed tracing and metrics collection for Fabric network interactions
 
 const { Resource } = require('@opentelemetry/resources');
-const { SemanticResourceAttributes } = require('@opentelemetry/semantic-conventions');
 const { NodeTracerProvider } = require('@opentelemetry/sdk-trace-node');
 const { registerInstrumentations } = require('@opentelemetry/instrumentation');
 const { HttpInstrumentation } = require('@opentelemetry/instrumentation-http');
@@ -12,6 +11,10 @@ const { PrometheusExporter } = require('@opentelemetry/exporter-prometheus');
 const { MeterProvider, PeriodicExportingMetricReader } = require('@opentelemetry/sdk-metrics');
 const { OTLPMetricExporter } = require('@opentelemetry/exporter-metrics-otlp-grpc');
 const api = require('@opentelemetry/api');
+
+const RESOURCE_ATTR_SERVICE_NAME = 'service.name';
+const RESOURCE_ATTR_SERVICE_VERSION = 'service.version';
+const RESOURCE_ATTR_DEPLOYMENT_ENVIRONMENT = 'deployment.environment';
 
 class FabricTelemetry {
     constructor(config = {}) {
@@ -37,9 +40,9 @@ class FabricTelemetry {
         try {
             // Create resource with service information
             const resource = new Resource({
-                [SemanticResourceAttributes.SERVICE_NAME]: this.config.serviceName,
-                [SemanticResourceAttributes.SERVICE_VERSION]: this.config.serviceVersion,
-                [SemanticResourceAttributes.DEPLOYMENT_ENVIRONMENT]: this.config.environment,
+                [RESOURCE_ATTR_SERVICE_NAME]: this.config.serviceName,
+                [RESOURCE_ATTR_SERVICE_VERSION]: this.config.serviceVersion,
+                [RESOURCE_ATTR_DEPLOYMENT_ENVIRONMENT]: this.config.environment,
                 'service.type': 'blockchain-client',
                 'blockchain.platform': 'hyperledger-fabric',
                 'fabric.channel': 'itschannel',

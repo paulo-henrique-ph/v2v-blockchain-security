@@ -11,8 +11,8 @@ jest.mock('@grpc/grpc-js', () => ({
         createSsl: jest.fn().mockReturnValue('mock-ssl-creds')
     }
 }));
-jest.mock('fs');
-jest.mock('crypto', () => ({
+jest.mock('node:fs');
+jest.mock('node:crypto', () => ({
     createPrivateKey: jest.fn().mockReturnValue('mock-private-key-object')
 }));
 jest.mock('../telemetry', () => {
@@ -27,8 +27,8 @@ jest.mock('../telemetry', () => {
 const FabricClient = require('../index');
 const { connect, signers } = require('@hyperledger/fabric-gateway');
 const grpc = require('@grpc/grpc-js');
-const crypto = require('crypto');
-const fs = require('fs');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
 
 
 describe('FabricClient', () => {

@@ -1,8 +1,8 @@
 const grpc = require('@grpc/grpc-js');
 const { connect, signers } = require('@hyperledger/fabric-gateway');
-const path = require('path');
-const fs = require('fs');
-const crypto = require('crypto');
+const path = require('node:path');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
 const FabricTelemetry = require('./telemetry');
 
 /**
@@ -14,17 +14,19 @@ const FabricTelemetry = require('./telemetry');
  * Architecture: RSU Gateway → Fabric Client → Chaincode → Ledger
  */
 class FabricClient {
+    gateway = null;
+    grpcClient = null;
+    network = null;
+    contract = null;
+    telemetry = null;
+    telemetryConfig = {};
+
     constructor(config = {}) {
-        this.gateway = null;
-        this.grpcClient = null;
-        this.network = null;
-        this.contract = null;
         this.channelName = config.channelName || 'itschannel';
         this.chaincodeName = config.chaincodeName || 'itscontract';
         this.connectionProfile = config.connectionProfile || path.resolve(__dirname, '..', '..', 'config', 'connection-profile.json');
         this.walletPath = config.walletPath || path.join(process.cwd(), 'wallet');
         this.identity = config.identity || 'rsuUser';
-        this.telemetry = null;
         this.telemetryConfig = config.telemetry || {};
     }
 

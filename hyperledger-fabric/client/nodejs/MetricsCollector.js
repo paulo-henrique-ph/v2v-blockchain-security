@@ -12,30 +12,7 @@
 
 class MetricsCollector {
     constructor() {
-        this.metrics = {
-            latency: {
-                e2e: [], // End-to-end latency measurements
-                consensus: [], // Consensus-only latency
-                validation: [] // Validation latency
-            },
-            throughput: {
-                timestamps: [],
-                transactions: [],
-                window: 1000 // 1 second window
-            },
-            resources: {
-                cpu: [],
-                memory: [],
-                network: []
-            },
-            reliability: {
-                submitted: 0,
-                confirmed: 0,
-                rejected: 0,
-                replayDetected: 0
-            },
-            messageTypes: {} // Count by type
-        };
+        this.metrics = this.createEmptyMetrics();
 
         this.startTime = Date.now();
     }
@@ -163,7 +140,7 @@ class MetricsCollector {
         const values = latencyArray.map(item => item.value).sort((a, b) => a - b);
         const len = values.length;
 
-        const p50 = values[Math.floor(len * 0.50)];
+        const p50 = values[Math.floor(len * 0.5)];
         const p95 = values[Math.floor(len * 0.95)];
         const p99 = values[Math.floor(len * 0.99)];
         const avg = values.reduce((a, b) => a + b, 0) / len;
@@ -291,14 +268,18 @@ class MetricsCollector {
      * Reset all metrics
      */
     reset() {
-        this.metrics = {
+        this.metrics = this.createEmptyMetrics();
+        this.startTime = Date.now();
+    }
+
+    createEmptyMetrics() {
+        return {
             latency: { e2e: [], consensus: [], validation: [] },
             throughput: { timestamps: [], transactions: [], window: 1000 },
             resources: { cpu: [], memory: [], network: [] },
             reliability: { submitted: 0, confirmed: 0, rejected: 0, replayDetected: 0 },
             messageTypes: {}
         };
-        this.startTime = Date.now();
     }
 
     /**

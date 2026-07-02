@@ -8,6 +8,8 @@ import (
 	"github.com/hyperledger/fabric-contract-api-go/contractapi"
 )
 
+const errReadWorldState = "failed to read from world state: %v"
+
 // ITSContract provides functions for managing ITS security data
 type ITSContract struct {
 	contractapi.Contract
@@ -84,7 +86,7 @@ func (c *ITSContract) RegisterVehicle(ctx contractapi.TransactionContextInterfac
 func (c *ITSContract) VehicleExists(ctx contractapi.TransactionContextInterface, id string) (bool, error) {
 	vehicleJSON, err := ctx.GetStub().GetState(id)
 	if err != nil {
-		return false, fmt.Errorf("failed to read from world state: %v", err)
+		return false, fmt.Errorf(errReadWorldState, err)
 	}
 	return vehicleJSON != nil, nil
 }
@@ -130,7 +132,7 @@ func (c *ITSContract) SubmitV2XMessage(ctx contractapi.TransactionContextInterfa
 func (c *ITSContract) MessageExists(ctx contractapi.TransactionContextInterface, messageID string) (bool, error) {
 	messageJSON, err := ctx.GetStub().GetState(messageID)
 	if err != nil {
-		return false, fmt.Errorf("failed to read from world state: %v", err)
+		return false, fmt.Errorf(errReadWorldState, err)
 	}
 	return messageJSON != nil, nil
 }
@@ -139,7 +141,7 @@ func (c *ITSContract) MessageExists(ctx contractapi.TransactionContextInterface,
 func (c *ITSContract) GetV2XMessage(ctx contractapi.TransactionContextInterface, messageID string) (*V2XMessage, error) {
 	messageJSON, err := ctx.GetStub().GetState(messageID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read from world state: %v", err)
+		return nil, fmt.Errorf(errReadWorldState, err)
 	}
 	if messageJSON == nil {
 		return nil, fmt.Errorf("message %s does not exist", messageID)
@@ -223,7 +225,7 @@ func (c *ITSContract) SubmitSecurityAlert(ctx contractapi.TransactionContextInte
 func (c *ITSContract) AlertExists(ctx contractapi.TransactionContextInterface, id string) (bool, error) {
 	alertJSON, err := ctx.GetStub().GetState(id)
 	if err != nil {
-		return false, fmt.Errorf("failed to read from world state: %v", err)
+		return false, fmt.Errorf(errReadWorldState, err)
 	}
 	return alertJSON != nil, nil
 }
@@ -232,7 +234,7 @@ func (c *ITSContract) AlertExists(ctx contractapi.TransactionContextInterface, i
 func (c *ITSContract) QueryVehicle(ctx contractapi.TransactionContextInterface, id string) (*Vehicle, error) {
 	vehicleJSON, err := ctx.GetStub().GetState(id)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read from world state: %v", err)
+		return nil, fmt.Errorf(errReadWorldState, err)
 	}
 	if vehicleJSON == nil {
 		return nil, fmt.Errorf("vehicle %s does not exist", id)
@@ -249,7 +251,7 @@ func (c *ITSContract) QueryVehicle(ctx contractapi.TransactionContextInterface, 
 func (c *ITSContract) QuerySecurityAlert(ctx contractapi.TransactionContextInterface, id string) (*SecurityAlert, error) {
 	alertJSON, err := ctx.GetStub().GetState(id)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read from world state: %v", err)
+		return nil, fmt.Errorf(errReadWorldState, err)
 	}
 	if alertJSON == nil {
 		return nil, fmt.Errorf("alert %s does not exist", id)
@@ -264,21 +266,7 @@ func (c *ITSContract) QuerySecurityAlert(ctx contractapi.TransactionContextInter
 
 // GetVehicle retrieves a vehicle from the ledger
 func (c *ITSContract) GetVehicle(ctx contractapi.TransactionContextInterface, id string) (*Vehicle, error) {
-	vehicleJSON, err := ctx.GetStub().GetState(id)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read from world state: %v", err)
-	}
-	if vehicleJSON == nil {
-		return nil, fmt.Errorf("vehicle %s does not exist", id)
-	}
-
-	var vehicle Vehicle
-	err = json.Unmarshal(vehicleJSON, &vehicle)
-	if err != nil {
-		return nil, err
-	}
-
-	return &vehicle, nil
+	return c.QueryVehicle(ctx, id)
 }
 
 // GetAllVehicles returns all vehicles found in the ledger
