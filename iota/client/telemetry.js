@@ -18,9 +18,9 @@ export class IOTATelemetry {
         this.config = {
             serviceName: config.serviceName || 'iota-tangle-client',
             serviceVersion: config.serviceVersion || '1.0.0',
-            environment: config.environment || 'production',
-            otlpEndpoint: config.otlpEndpoint || 'localhost:4317',
-            prometheusPort: config.prometheusPort || 9093,
+            environment: config.environment || process.env.OTEL_ENVIRONMENT || 'production',
+            otlpEndpoint: config.otlpEndpoint || process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'localhost:4317',
+            prometheusPort: config.prometheusPort || Number(process.env.OTEL_PROMETHEUS_PORT || 9093),
             enableTracing: config.enableTracing !== false,
             enableMetrics: config.enableMetrics !== false,
         };

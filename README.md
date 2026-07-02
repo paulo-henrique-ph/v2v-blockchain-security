@@ -654,6 +654,7 @@ All platforms include `MetricsCollector` or equivalent for comprehensive data co
 Comprehensive documentation available:
 
 - **[QUICK_START.md](QUICK_START.md)** - Quick setup guide
+- **[CONTAINERS.md](CONTAINERS.md)** - Docker/Compose workflows for gateway, benchmarks, platform clients, and simulation tooling
 - **[IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md)** - Complete implementation overview
 - **[COVERAGE_ACHIEVEMENT.md](COVERAGE_ACHIEVEMENT.md)** - Test coverage details
 - **Research Proposal:** [docs/BlockchainSecurityArchitectureITS.md](docs/BlockchainSecurityArchitectureITS.md)

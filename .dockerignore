@@ -1,0 +1,34 @@
+# VCS
+.git
+.gitignore
+
+# Editors/OS
+.DS_Store
+.idea
+.vscode
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.mypy_cache/
+
+# Node
+**/node_modules/
+**/npm-debug.log*
+**/yarn-error.log*
+
+# Go
+**/bin/
+**/coverage.out
+**/coverage.html
+
+# Build and artifacts
+**/build/
+**/dist/
+**/tmp/
+**/.cache/
+**/benchmarks/results/
+**/benchmarks/reports/
+**/simulation/results/
+

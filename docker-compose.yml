@@ -1,0 +1,118 @@
+name: v2x-blockchain-security
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.59
+    container_name: v2x-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.106.1
+    container_name: v2x-otel-collector
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+    depends_on:
+      - jaeger
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "13133:13133"
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  gateway-rsu:
+    build:
+      context: ./gateway-rsu
+      dockerfile: Dockerfile
+    image: v2x/gateway-rsu:local
+    container_name: v2x-gateway-rsu
+    environment:
+      BLOCKCHAIN_BACKEND: ${BLOCKCHAIN_BACKEND:-fabric}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-otel-collector:4317}
+      OTEL_ENVIRONMENT: ${OTEL_ENVIRONMENT:-docker}
+    ports:
+      - "3000:3000"
+      - "50051:50051"
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - otel-collector
+    restart: unless-stopped
+
+  iota:
+    build:
+      context: ./iota
+      dockerfile: Dockerfile
+    image: v2x/iota:local
+    container_name: v2x-iota
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-otel-collector:4317}
+      OTEL_ENVIRONMENT: ${OTEL_ENVIRONMENT:-docker}
+    command: ["npm", "test"]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - otel-collector
+    profiles: ["iota"]
+
+  ethereum-poa:
+    build:
+      context: ./ethereum-poa
+      dockerfile: Dockerfile
+    image: v2x/ethereum-poa:local
+    container_name: v2x-ethereum-poa
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-otel-collector:4317}
+      OTEL_ENVIRONMENT: ${OTEL_ENVIRONMENT:-docker}
+      HARDHAT_DISABLE_TELEMETRY_PROMPT: "true"
+    command: ["npm", "test"]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - otel-collector
+    profiles: ["ethereum"]
+
+  fabric-client:
+    build:
+      context: ./hyperledger-fabric/client/nodejs
+      dockerfile: Dockerfile
+    image: v2x/fabric-client:local
+    container_name: v2x-fabric-client
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-otel-collector:4317}
+      OTEL_ENVIRONMENT: ${OTEL_ENVIRONMENT:-docker}
+    command: ["npm", "test"]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - otel-collector
+    profiles: ["fabric"]
+
+  simulation:
+    build:
+      context: ./simulation
+      dockerfile: Dockerfile
+    image: v2x/simulation:local
+    container_name: v2x-simulation
+    command: ["bash"]
+    volumes:
+      - ./simulation/results:/app/results
+    security_opt:
+      - no-new-privileges:true
+    profiles: ["simulation"]
+
+
+
+
+
+
+
+

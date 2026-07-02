@@ -4,6 +4,8 @@ package telemetry
 import (
 	"context"
 	"fmt"
+	"os"
+	"strconv"
 	"time"
 
 	"go.opentelemetry.io/otel"
@@ -48,15 +50,56 @@ type Config struct {
 
 // DefaultConfig returns default OpenTelemetry configuration
 func DefaultConfig() *Config {
+	otlpEndpoint := getEnvOrDefault("OTEL_EXPORTER_OTLP_ENDPOINT", "")
+	if otlpEndpoint == "" {
+		otlpEndpoint = getEnvOrDefault("OTLP_ENDPOINT", "localhost:4317")
+	}
+
 	return &Config{
 		ServiceName:    "v2x-gateway-rsu",
 		ServiceVersion: "1.0.0",
-		Environment:    "production",
-		OTLPEndpoint:   "localhost:4317",
-		EnableTracing:  true,
-		EnableMetrics:  true,
-		PrometheusPort: 9090,
+		Environment:    getEnvOrDefault("OTEL_ENVIRONMENT", "production"),
+		OTLPEndpoint:   otlpEndpoint,
+		EnableTracing:  getEnvBoolOrDefault("OTEL_ENABLE_TRACING", true),
+		EnableMetrics:  getEnvBoolOrDefault("OTEL_ENABLE_METRICS", true),
+		PrometheusPort: getEnvIntOrDefault("OTEL_PROMETHEUS_PORT", 9090),
 	}
+}
+
+func getEnvOrDefault(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+
+	return fallback
+}
+
+func getEnvBoolOrDefault(key string, fallback bool) bool {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+
+	parsed, err := strconv.ParseBool(value)
+	if err != nil {
+		return fallback
+	}
+
+	return parsed
+}
+
+func getEnvIntOrDefault(key string, fallback int) int {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+
+	parsed, err := strconv.Atoi(value)
+	if err != nil {
+		return fallback
+	}
+
+	return parsed
 }
 
 // Initialize sets up OpenTelemetry tracing and metrics

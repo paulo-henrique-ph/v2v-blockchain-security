@@ -3,7 +3,9 @@
 
 .PHONY: help test test-all \
 	test-gateway test-fabric test-fabric-chaincode test-fabric-client test-ethereum test-iota test-benchmarks \
-	build-all build-gateway build-fabric-chaincode build-ethereum
+	build-all build-gateway build-fabric-chaincode build-ethereum \
+	docker-config docker-build docker-up docker-down docker-logs \
+	docker-gateway docker-iota docker-ethereum docker-fabric docker-simulation docker-observability
 
 help:
 	@echo "Available targets:"
@@ -19,6 +21,17 @@ help:
 	@echo "  build-fabric-chaincode  - hyperledger-fabric/chaincode/go go build"
 	@echo "  build-ethereum          - ethereum-poa npm run compile"
 	@echo "  build-all               - run documented build commands"
+	@echo "  docker-config           - validate docker compose configuration"
+	@echo "  docker-build            - build all compose images"
+	@echo "  docker-up               - start gateway + observability stack"
+	@echo "  docker-down             - stop compose services"
+	@echo "  docker-logs             - tail compose logs"
+	@echo "  docker-gateway          - run gateway service"
+	@echo "  docker-iota             - run iota profile tests"
+	@echo "  docker-ethereum         - run ethereum profile tests"
+	@echo "  docker-fabric           - run fabric client profile tests"
+	@echo "  docker-simulation       - open simulation profile shell"
+	@echo "  docker-observability    - start jaeger + otel collector only"
 
 test:
 	@echo "Use one of the test-* targets or run 'make test-all'."
@@ -62,3 +75,38 @@ build-ethereum:
 	cd ethereum-poa && npm run compile
 
 build-all: build-gateway build-fabric-chaincode build-ethereum
+
+# Docker/Compose workflows
+docker-config:
+	docker compose -f docker-compose.yml --profile iota --profile ethereum --profile fabric --profile simulation config > /tmp/v2x-compose-config.yaml
+
+docker-build:
+	docker compose -f docker-compose.yml build
+
+docker-up:
+	docker compose -f docker-compose.yml up -d gateway-rsu jaeger otel-collector
+
+docker-down:
+	docker compose -f docker-compose.yml down
+
+docker-logs:
+	docker compose -f docker-compose.yml logs -f --tail=200
+
+docker-gateway:
+	docker compose -f docker-compose.yml up gateway-rsu
+
+docker-iota:
+	docker compose -f docker-compose.yml --profile iota run --rm iota
+
+docker-ethereum:
+	docker compose -f docker-compose.yml --profile ethereum run --rm ethereum-poa
+
+docker-fabric:
+	docker compose -f docker-compose.yml --profile fabric run --rm fabric-client
+
+docker-simulation:
+	docker compose -f docker-compose.yml --profile simulation run --rm -it simulation
+
+docker-observability:
+	docker compose -f docker-compose.yml up -d jaeger otel-collector
+

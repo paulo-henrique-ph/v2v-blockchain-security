@@ -18,9 +18,9 @@ class FabricTelemetry {
         this.config = {
             serviceName: config.serviceName || 'hyperledger-fabric-client',
             serviceVersion: config.serviceVersion || '1.0.0',
-            environment: config.environment || 'production',
-            otlpEndpoint: config.otlpEndpoint || 'localhost:4317',
-            prometheusPort: config.prometheusPort || 9092,
+            environment: config.environment || process.env.OTEL_ENVIRONMENT || 'production',
+            otlpEndpoint: config.otlpEndpoint || process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'localhost:4317',
+            prometheusPort: config.prometheusPort || Number(process.env.OTEL_PROMETHEUS_PORT || 9092),
             enableTracing: config.enableTracing !== false,
             enableMetrics: config.enableMetrics !== false,
         };
