@@ -383,7 +383,7 @@ npm test                    # Truffle tests
 |---------|-------------------|-------------|--------------|
 | **Consensus** | RAFT | Milestones | PoA |
 | **Finality** | Immediate | ~10s | ~5s |
-| **Throughput** | ~1000 TPS | 1000+ TPS | 100-500 TPS |
+| **Measured Avg TPS (latest benchmark)** | 9.943 | 15.349 | 4.945 |
 | **Fees** | None | None | Gas (configurable) |
 | **Privacy** | High | Low | Low |
 | **Smart Contracts** | Yes (Go) | No | Yes (Solidity) |
@@ -391,6 +391,9 @@ npm test                    # Truffle tests
 | **Best For** | Enterprise | IoT/High volume | Ethereum compatibility |
 
 ### Recommendation for ITS Systems
+
+Latest measured benchmark ranking (composite): **1) IOTA (0.900)**, **2) Hyperledger Fabric (0.708)**, **3) Ethereum PoA (0.091)**.
+Use the platform-specific guidance below as deployment-context recommendations (privacy, governance, and programmability), not as benchmark rank.
 
 **For Enterprise/Regulated Environments: Hyperledger Fabric**
 - ✅ Complete control over participants (permissioned)

@@ -230,15 +230,17 @@ npm test
 
 ## Performance Characteristics
 
-Based on `docs/06-comparacao-plataformas.puml`:
+Latest benchmark snapshot (`benchmarks/benchmarks/reports/definitive-report-platforms.csv`):
 
 - **Consensus**: PBFT / RAFT
-- **Transaction Rate**: High (1000-3500 TPS)
+- **Average TPS**: 9.943
+- **Average E2E Latency**: 101.663 ms
+- **Average E2E P95 Latency**: 144.500 ms
 - **Network Type**: Private Consortium
 - **Privacy**: Very High (Private Channels)
 - **Operational Cost**: Low (no transaction fees)
 - **Scalability**: Moderate/High
-- **ITS Suitability**: ★★★★★ (Very Suitable)
+- **Composite Benchmark Rank**: #2 (score: 0.708)
 
 ## TODO
 

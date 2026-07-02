@@ -250,6 +250,21 @@ Based on research requirements:
 - **Cost**: 15%
 - **Maturity**: 10%
 
+### Latest Benchmark Ranking Snapshot
+
+From `benchmarks/benchmarks/reports/definitive-report-ranking.csv`:
+
+1. **IOTA** — score `0.900`
+2. **Hyperledger Fabric** — score `0.708`
+3. **Ethereum PoA** — score `0.091`
+
+Current composite benchmark ranking uses normalized measured metrics with these weights:
+
+- **E2E latency (avg)**: 40% (lower is better)
+- **E2E latency (p95)**: 20% (lower is better)
+- **Query latency (avg)**: 10% (lower is better)
+- **TPS (avg)**: 30% (higher is better)
+
 ## Example Workflow
 
 ```bash

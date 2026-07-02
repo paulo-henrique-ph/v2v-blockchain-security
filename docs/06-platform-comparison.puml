@@ -3,57 +3,44 @@
 title Comparative Analysis of Platforms for ITS
 package "Hyperledger Fabric" as fabric {
     card "**Consensus Type**\nPBFT / RAFT" as fabric_consensus #lightblue
-    card "**Transaction Rate**\nHigh (1000-3500 TPS)" as fabric_tps #lightgreen
+    card "**Measured Avg TPS**\n9.943 (latest benchmark)" as fabric_tps #yellow
     card "**Network Type**\nPrivate Consortium" as fabric_network
     card "**Privacy**\nPrivate Channels\nVery High" as fabric_privacy #lightgreen
     card "**Operating Cost**\nLow (no fees)" as fabric_cost #lightgreen
     card "**Scalability**\nModerate/High" as fabric_scale #yellow
-    card "**ITS Suitability**\n★★★★★\nVery Suitable" as fabric_fit #lightgreen
+    card "**Benchmark Rank**\n#2\n(composite score: 0.708)" as fabric_fit #yellow
 }
 package "Ethereum (PoA)" as ethereum {
     card "**Consensus Type**\nProof of Authority" as eth_consensus #lightblue
-    card "**Transaction Rate**\nModerate (100-500 TPS)" as eth_tps #yellow
+    card "**Measured Avg TPS**\n4.945 (latest benchmark)" as eth_tps #orange
     card "**Network Type**\nPublic/Permissioned" as eth_network
     card "**Privacy**\nLow (public)\nModerate (private)" as eth_privacy #yellow
     card "**Operating Cost**\nModerate (gas)" as eth_cost #yellow
     card "**Scalability**\nModerate" as eth_scale #yellow
-    card "**ITS Suitability**\n★★★☆☆\nModerate" as eth_fit #yellow
+    card "**Benchmark Rank**\n#3\n(composite score: 0.091)" as eth_fit #orange
 }
 package "IOTA (Tangle/DAG)" as iota {
     card "**Consensus Type**\nTangle (DAG)" as iota_consensus #lightblue
-    card "**Transaction Rate**\nVery High\n(1000+ TPS theoretical)" as iota_tps #lightgreen
+    card "**Measured Avg TPS**\n15.349 (latest benchmark)" as iota_tps #lightgreen
     card "**Network Type**\nPublic Distributed" as iota_network
     card "**Privacy**\nLow (public)" as iota_privacy #red
     card "**Operating Cost**\nZero (no fees)" as iota_cost #lightgreen
     card "**Scalability**\nVery High" as iota_scale #lightgreen
-    card "**ITS Suitability**\n★★★★☆\nHigh Potential" as iota_fit #yellow
+    card "**Benchmark Rank**\n#1\n(composite score: 0.900)" as iota_fit #lightgreen
 }
 fabric -[hidden]right-> ethereum
 ethereum -[hidden]right-> iota
 note bottom
-    **Recommendation for ITS System:**
-    **1st Choice: Hyperledger Fabric**
-    ✓ Full control over participants
-    ✓ Native privacy (channels)
-    ✓ Adequate performance for ITS
-    ✓ No transaction costs
-    ✓ Enterprise maturity
-    **2nd Choice: IOTA (for specific cases)**
-    ✓ Scalability for M2M
-    ✓ Microtransactions at no cost
-    ✓ Suitable for frequent messages
-    ⚠ Lower privacy
-    ⚠ Lower maturity for consortiums
-    **3rd Choice: Ethereum PoA**
-    ⚠ Limited performance
-    ⚠ Operational costs (gas)
-    ✓ Mature ecosystem
-    ✓ Available tooling
-    **Weighted Criteria for ITS:**
-    • Performance: 30%
-    • Privacy: 25%
-    • Control/Governance: 20%
-    • Cost: 15%
-    • Maturity: 10%
+    **Latest Benchmark Ranking (Composite):**
+    1) IOTA (0.900)
+    2) Hyperledger Fabric (0.708)
+    3) Ethereum PoA (0.091)
+
+    **Measured Snapshot (avg):**
+    • E2E latency (ms): IOTA 65.367, Fabric 101.663, Ethereum 235.593
+    • TPS: IOTA 15.349, Fabric 9.943, Ethereum 4.945
+
+    Note: this ranking is benchmark-driven; deployment choice can still prioritize
+    governance/privacy requirements depending on scenario.
 end note
 @enduml

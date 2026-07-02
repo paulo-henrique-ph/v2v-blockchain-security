@@ -156,15 +156,17 @@ Main contract for managing vehicles and security alerts in the ITS network.
 
 ## Performance Characteristics
 
-Based on `docs/06-comparacao-plataformas.puml`:
+Latest benchmark snapshot (`benchmarks/benchmarks/reports/definitive-report-platforms.csv`):
 
 - **Consensus**: Proof of Authority (PoA)
-- **Transaction Rate**: Moderate (100-500 TPS)
+- **Average TPS**: 4.945
+- **Average E2E Latency**: 235.593 ms
+- **Average E2E P95 Latency**: 287.833 ms
 - **Network Type**: Public/Permissioned
 - **Privacy**: Low (public) / Moderate (private)
 - **Operational Cost**: Moderate (gas fees)
 - **Scalability**: Moderate
-- **ITS Suitability**: ★★★☆☆ (Moderate)
+- **Composite Benchmark Rank**: #3 (score: 0.091)
 
 ## PoA Configuration
 

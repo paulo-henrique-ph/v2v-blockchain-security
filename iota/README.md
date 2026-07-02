@@ -151,15 +151,17 @@ IOTA doesn't have a traditional query system. Data is retrieved by:
 
 ## Performance Characteristics
 
-Based on `docs/06-comparacao-plataformas.puml`:
+Latest benchmark snapshot (`benchmarks/benchmarks/reports/definitive-report-platforms.csv`):
 
 - **Consensus**: Tangle (DAG)
-- **Transaction Rate**: Very High (1000+ TPS theoretical)
+- **Average TPS**: 15.349
+- **Average E2E Latency**: 65.367 ms
+- **Average E2E P95 Latency**: 96.167 ms
 - **Network Type**: Public Distributed
 - **Privacy**: Low (public data)
 - **Operational Cost**: Zero (no transaction fees)
 - **Scalability**: Very High
-- **ITS Suitability**: ★★★★☆ (High Potential)
+- **Composite Benchmark Rank**: #1 (score: 0.900)
 
 ## Key Features
 

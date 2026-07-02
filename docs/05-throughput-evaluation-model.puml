@@ -1,6 +1,7 @@
 ﻿@startuml Evaluation Model - Throughput
 !theme plain
 title Network Throughput - Transactions Per Second (TPS)
+' Conceptual evaluation model; latest measured results are in benchmarks reports.
 package "Validator Configurations" {
     rectangle "4 Validators" as config4 {
         card "TPS: 850" as tps4 #lightblue
@@ -28,6 +29,7 @@ config7 -[hidden]right-> config10
 config10 -[hidden]right-> config15
 config15 -[hidden]right-> config20
 note bottom
+    Conceptual model for evaluator trade-off discussion (not latest measured output).
     **Throughput Analysis:**
     **Optimal Point: 10-15 Validators**
     • Maximum TPS: ~1650 (15 validators)

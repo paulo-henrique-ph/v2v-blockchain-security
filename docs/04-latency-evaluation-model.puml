@@ -2,6 +2,7 @@
 !theme plain
 
 title End-to-End Latency vs Number of Vehicles
+' Conceptual/simulation model; latest measured benchmark values are in benchmarks reports.
 
 ' Simulation data
 !define DATA_50  45
@@ -34,6 +35,7 @@ p500 -[hidden]right-> p1000
 p1000 -[hidden]right-> p2000
 
 note bottom
+    Conceptual model for scalability-latency discussion (not latest measured output).
     **Latency Metrics:**
 
     **Total Time Components:**
