@@ -29,6 +29,7 @@ export class FabricBenchmark extends BenchmarkRunner {
         try {
             FabricClient = (await import('../../hyperledger-fabric/client/nodejs/index.js')).default;
         } catch (e) {
+            console.log(`[Fabric] Client module unavailable (${e.message})`);
             FabricClient = null;
         }
         if (FabricClient) {

@@ -7,7 +7,8 @@ describe('IOTABenchmark initialize', () => {
         process.env.BENCHMARK_FORCE_MOCK = '1';
         benchmark = new IOTABenchmark({ mnemonic: 'test-mnemonic' });
         // Mock super.initialize to avoid side effects
-        benchmark.__proto__.__proto__.initialize = jest.fn();
+        const parentPrototype = Object.getPrototypeOf(Object.getPrototypeOf(benchmark));
+        parentPrototype.initialize = jest.fn();
     });
 
     afterEach(() => {
