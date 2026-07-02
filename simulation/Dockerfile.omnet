@@ -1,0 +1,74 @@
+# syntax=docker/dockerfile:1.7
+
+FROM ubuntu:22.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG OMNETPP_VERSION=omnetpp-6.0
+ARG BUILD_OMNETPP=1
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OMNETPP_ROOT=/opt/omnetpp \
+    PATH=/opt/omnetpp/bin:$PATH
+
+SHELL ["/bin/bash", "-lc"]
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash \
+        ca-certificates \
+        git \
+        wget \
+        build-essential \
+        clang \
+        bison \
+        flex \
+        perl \
+        python3 \
+        python3-pip \
+        python3-venv \
+        tcl-dev \
+        tk-dev \
+        libxml2-dev \
+        zlib1g-dev \
+        qtbase5-dev \
+        libqt5opengl5-dev \
+        libwebkit2gtk-4.0-dev \
+        libgl1-mesa-dev \
+        libglu1-mesa-dev \
+        pkg-config \
+        sumo \
+        sumo-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN python3 -m pip install --no-cache-dir -r requirements.txt \
+    && if [ "$BUILD_OMNETPP" = "1" ]; then \
+      git clone --depth 1 --branch "$OMNETPP_VERSION" https://github.com/omnetpp/omnetpp.git "$OMNETPP_ROOT"; \
+      cd "$OMNETPP_ROOT"; \
+      cp -n configure.user.dist configure.user; \
+      source ./setenv -q; \
+      ./configure WITH_QTENV=no WITH_OSG=no WITH_OSGEARTH=no; \
+      make -j"$(nproc)" MODE=release; \
+    else \
+      echo "Skipping OMNeT++ build (BUILD_OMNETPP=$BUILD_OMNETPP)"; \
+    fi
+
+COPY . .
+
+RUN chmod +x /app/run-all-scenarios.sh \
+    && mkdir -p /app/omnetpp \
+    && printf '#!/usr/bin/env bash\nset -euo pipefail\nexec /opt/omnetpp/bin/opp_run "$@"\n' > /app/omnetpp/run-veins \
+    && chmod +x /app/omnetpp/run-veins \
+    && useradd --create-home --shell /bin/bash appuser \
+    && chown -R appuser:appuser /app
+
+USER appuser
+
+CMD ["bash"]
+
+
+
+

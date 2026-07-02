@@ -19,7 +19,7 @@ protected:
     virtual void submitTransaction(const std::string& payload) override {
         auto start = std::chrono::steady_clock::now();
         // ... send payload to Ethereum bridge ...
-        simtime_t confirmationDelay = SimTime(0.2, SIMTIME_S);
+        simtime_t confirmationDelay = SimTime(0.2);
         scheduleAt(simTime() + confirmationDelay, new cMessage("EthereumTxConfirmed"));
         auto end = std::chrono::steady_clock::now();
         double latency = std::chrono::duration<double, std::milli>(end - start).count();

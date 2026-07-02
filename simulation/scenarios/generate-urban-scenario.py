@@ -12,7 +12,8 @@ def main():
     parser.add_argument('--network', type=str, default='urban-grid')
     args = parser.parse_args()
 
-    scenario_dir = f"../sumo/scenarios/urban-{args.vehicles}v/"
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    scenario_dir = os.path.join(base_dir, "..", "sumo", "scenarios", f"urban-{args.vehicles}v")
     os.makedirs(scenario_dir, exist_ok=True)
 
     # Generate network (stub: use a grid)

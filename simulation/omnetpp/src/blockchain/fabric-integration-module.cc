@@ -22,7 +22,7 @@ protected:
         auto start = std::chrono::steady_clock::now();
         // ... send payload to bridge (e.g., via socket or REST API) ...
         // Simulate confirmation delay
-        simtime_t confirmationDelay = SimTime(0.1, SIMTIME_S);
+        simtime_t confirmationDelay = SimTime(0.1);
         scheduleAt(simTime() + confirmationDelay, new cMessage("FabricTxConfirmed"));
         auto end = std::chrono::steady_clock::now();
         double latency = std::chrono::duration<double, std::milli>(end - start).count();

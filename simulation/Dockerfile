@@ -20,13 +20,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt ./
-RUN python3 -m pip install --no-cache-dir -r requirements.txt
-
 COPY . .
 
-RUN chmod +x /app/run-all-scenarios.sh
-
-RUN useradd --create-home --shell /bin/bash appuser \
+RUN python3 -m pip install --no-cache-dir -r requirements.txt \
+    && chmod +x /app/run-all-scenarios.sh \
+    && useradd --create-home --shell /bin/bash appuser \
     && chown -R appuser:appuser /app
 
 USER appuser

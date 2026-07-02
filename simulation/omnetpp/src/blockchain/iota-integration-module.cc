@@ -18,7 +18,7 @@ protected:
     virtual void submitTransaction(const std::string& payload) override {
         auto start = std::chrono::steady_clock::now();
         // ... send payload to IOTA bridge ...
-        simtime_t confirmationDelay = SimTime(0.05, SIMTIME_S);
+        simtime_t confirmationDelay = SimTime(0.05);
         scheduleAt(simTime() + confirmationDelay, new cMessage("IotaTxConfirmed"));
         auto end = std::chrono::steady_clock::now();
         double latency = std::chrono::duration<double, std::milli>(end - start).count();

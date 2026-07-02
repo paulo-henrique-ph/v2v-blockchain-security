@@ -1,7 +1,7 @@
 // Veins application layer for V2V/V2I message generation and blockchain client interaction
 #include <omnetpp.h>
 #include <string>
-#include "blockchain-integration-base.h"
+#include "../blockchain/blockchain-integration-base.h"
 
 using namespace omnetpp;
 

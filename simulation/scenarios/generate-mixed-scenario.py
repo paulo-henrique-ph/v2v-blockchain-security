@@ -10,7 +10,8 @@ def main():
     parser.add_argument('--urban_ratio', type=float, default=0.5)
     args = parser.parse_args()
 
-    scenario_dir = f"../sumo/scenarios/mixed-{args.vehicles}v/"
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    scenario_dir = os.path.join(base_dir, "..", "sumo", "scenarios", f"mixed-{args.vehicles}v")
     os.makedirs(scenario_dir, exist_ok=True)
 
     # Generate network (stub: mix of grid and highway)

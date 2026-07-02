@@ -270,7 +270,7 @@ simulation/
 └── results/                  # Processed results
     ├── raw/
     ├── processed/
-    └── figures/
+    └── pdfs/                 # Centralized plot/report PDFs
 ```
 
 ## Running Simulations
@@ -295,24 +295,53 @@ cd simulation/omnetpp
 
 # Or batch mode
 ./batch-run.sh --platform fabric --scenario urban --vehicles 100
+
+# Research-realistic profile (warmup + longer window + repetitions)
+./run-veins -u Cmdenv -c RealisticStudy
+
+# Research-realistic runner with explicit per-repetition output files
+./realistic-run.sh
+
+# Optional tuning knobs
+REPETITIONS=3 WARMUP_PERIOD=60s SIM_TIME_LIMIT=360s ./realistic-run.sh
 ```
 
 ### 3. Collect Results
 
 ```bash
 cd simulation/analysis
-python3 parse-results.py \
-  --input ../omnetpp/results/ \
-  --output ../results/processed/ \
-  --platform fabric
+python3 parse-results.py
+
+# Outputs now include:
+# - latency.csv (aggregated per platform/scenario/vehicles with p50/p95/p99 and CI)
+# - latency-runs.csv (run-level rows for each repetition)
 ```
 
 ### 4. Generate Report
 
 ```bash
-python3 generate-report.py \
-  --results ../results/processed/ \
-  --output ../results/comparison-report.pdf
+# Canonical Makefile workflow
+
+# 1) Parse + statistical comparison
+make simulation-analyze
+
+# 2) Build color figures + LaTeX report artifacts (and local PDF if pdflatex exists)
+make simulation-build-report
+
+# 3) Force PDF compilation in Docker (portable/reproducible)
+make simulation-report-pdf
+
+# 4) Optional grayscale/print-safe report artifacts
+make simulation-build-report-gray
+
+# 5) Cleanup generated report artifacts
+make simulation-clean
+
+# 6) Full cleanup including processed analysis outputs
+make simulation-clean-all
+
+# Optional: override centralized PDF directory
+PDF_OUTPUT_DIR=../results/custom-pdfs make simulation-build-report
 ```
 
 ## Validation
