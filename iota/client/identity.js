@@ -74,7 +74,7 @@ class IOTAIdentityManager {
         // Simulate credential verification
         console.log('Verifying credential');
         // Accept mock proof only
-        return credential && credential.proof === 'mock-proof';
+        return credential?.proof === 'mock-proof';
     }
 }
 

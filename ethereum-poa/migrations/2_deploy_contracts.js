@@ -1,5 +1,5 @@
 const ITSRegistry = artifacts.require("ITSRegistry");
 
-module.exports = function (deployer) {
+module.exports = function deployContracts(deployer) {
   deployer.deploy(ITSRegistry);
 };

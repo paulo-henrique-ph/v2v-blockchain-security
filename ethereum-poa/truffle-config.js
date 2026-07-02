@@ -13,7 +13,7 @@ module.exports = {
       network_id: 1337, // Custom PoA network ID
       gas: 6721975,
       gasPrice: 0, // PoA typically has no gas costs in private networks
-      from: undefined // TODO: Set default account address
+      from: undefined // Default account is selected by the connected client/provider.
     }
   },
 

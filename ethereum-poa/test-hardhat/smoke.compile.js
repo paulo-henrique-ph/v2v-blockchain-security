@@ -1,4 +1,4 @@
-const assert = require('assert');
+const assert = require('node:assert');
 
 describe('Hardhat smoke', function () {
   it('builds ITSRegistry artifact', async function () {

@@ -1,20 +1,20 @@
 const { expect } = require('chai');
 
+async function expectRevert(txPromise, messageFragment) {
+  try {
+    await txPromise;
+    expect.fail('Expected transaction to revert');
+  } catch (error) {
+    expect(String(error.message)).to.include(messageFragment);
+  }
+}
+
 describe('ITSRegistry (Hardhat) - Vehicle Registration', function () {
   let registry;
   let owner;
   let vehicle1;
   let vehicle2;
   let vehicle3;
-
-  async function expectRevert(txPromise, messageFragment) {
-    try {
-      await txPromise;
-      expect.fail('Expected transaction to revert');
-    } catch (error) {
-      expect(String(error.message)).to.include(messageFragment);
-    }
-  }
 
   beforeEach(async function () {
     [owner, vehicle1, vehicle2, vehicle3] = await ethers.getSigners();
