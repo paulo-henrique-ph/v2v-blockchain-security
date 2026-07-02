@@ -3,12 +3,59 @@
 #include <omnetpp.h>
 #include <string>
 #include <chrono>
+#include <cstdlib>
 
 using namespace omnetpp;
 
 class EthereumIntegrationModule : public BlockchainIntegrationBase {
+private:
+    std::string bridgeHost = "127.0.0.1";
+    int bridgePort = 4102;
+    std::string bridgePath = "/submit";
+    int bridgeTimeoutMs = 1200;
+
+    static std::string escapeJson(const std::string& input) {
+        std::string output;
+        output.reserve(input.size());
+        for (char ch : input) {
+            if (ch == '"' || ch == '\\') {
+                output.push_back('\\');
+            }
+            output.push_back(ch);
+        }
+        return output;
+    }
+
+    bool postToBridge(const std::string& payload) const {
+        const std::string body =
+            std::string("{\"messageId\":\"") + std::to_string(getSimulation()->getEventNumber()) +
+            "\",\"senderId\":\"sim-rsu\",\"messageType\":\"SIMULATED\",\"priority\":2,\"payload\":{\"raw\":\"" +
+            escapeJson(payload) + "\"}}";
+
+        const std::string url = "http://" + bridgeHost + ":" + std::to_string(bridgePort) + bridgePath;
+        const std::string command =
+            "curl -sS -o /dev/null -m " + std::to_string(bridgeTimeoutMs / 1000.0) +
+            " -H 'Content-Type: application/json' -X POST '" + url + "' --data '" + body + "'";
+
+        const int exitCode = std::system(command.c_str());
+        return exitCode == 0;
+    }
+
 protected:
     virtual void initialize() override {
+        if (hasPar("bridgeHost")) {
+            bridgeHost = par("bridgeHost").stdstringValue();
+        }
+        if (hasPar("bridgePort")) {
+            bridgePort = par("bridgePort").intValue();
+        }
+        if (hasPar("bridgePath")) {
+            bridgePath = par("bridgePath").stdstringValue();
+        }
+        if (hasPar("bridgeTimeoutMs")) {
+            bridgeTimeoutMs = par("bridgeTimeoutMs").intValue();
+        }
+
         EV << "EthereumIntegrationModule initialized" << endl;
     }
     virtual void handleMessage(cMessage *msg) override {
@@ -18,7 +65,11 @@ protected:
     }
     virtual void submitTransaction(const std::string& payload) override {
         auto start = std::chrono::steady_clock::now();
-        // ... send payload to Ethereum bridge ...
+        const bool bridgeOk = postToBridge(payload);
+        if (!bridgeOk) {
+            EV_WARN << "Ethereum bridge submission failed for payload=" << payload << endl;
+        }
+
         simtime_t confirmationDelay = SimTime(0.2);
         scheduleAt(simTime() + confirmationDelay, new cMessage("EthereumTxConfirmed"));
         auto end = std::chrono::steady_clock::now();
