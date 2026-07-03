@@ -5,6 +5,26 @@ All notable changes to the V2X Blockchain Security project will be documented in
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `gateway-rsu/Makefile`: Added reproducible protobuf tooling targets (`proto-install`, `proto`) for local regeneration.
+- `hyperledger-fabric/client/nodejs/live.js`: Added strict live runner that emits OTLP traces and synthetic gateway submit spans.
+- `ethereum-poa/live.js`: Added strict live runner that emits OTLP traces and synthetic gateway submit spans.
+- `iota/live.cjs`: Added strict live runner that emits OTLP traces and synthetic gateway submit spans.
+
+### Changed
+- `docker-compose.yml`: Switched `fabric-client`, `ethereum-poa`, and `iota` live profile commands to strict `npm run live` startup.
+- `gateway-rsu/internal/infrastructure/adapters/grpc/pb/v2x.pb.go` and `gateway-rsu/internal/infrastructure/adapters/grpc/pb/v2x_grpc.pb.go`: Refreshed generated protobuf stubs.
+- `gateway-rsu/internal/infrastructure/adapters/rest/rest_adapter.go`: Added inbound trace-context extraction and server spans for `POST /api/v1/messages`.
+- `gateway-rsu/pkg/telemetry/telemetry.go`: Improved OTLP initialization behavior used in containerized observability runs.
+- `observability/otel-collector-config.yaml`: Bound OTLP receiver endpoints to `0.0.0.0` for cross-container access.
+- `iota/package.json`, `ethereum-poa/package.json`, `hyperledger-fabric/client/nodejs/package.json`: Added strict `live` scripts and updated runtime telemetry dependencies where needed.
+
+### Fixed
+- `simulation/integration/lib/bridge-server.js`: Preserved pass-through request fields (including signature/coordinates) when proxying `/submit` payloads.
+- `simulation/integration/test/bridge-server.test.js`: Extended proxy-mode assertions to verify routing and pass-through fields.
+
 ## [1.0.0] - 2026-02-06
 
 ### 🎉 Initial Production Release
