@@ -47,15 +47,17 @@ function writeJson(res, statusCode, payload) {
 function normalizeMessage(input) {
   const message = input && typeof input === 'object' ? input : {};
   const nowIso = new Date().toISOString();
+  const metadata = message.metadata && typeof message.metadata === 'object' ? message.metadata : {};
 
   return {
+    ...message,
     messageId: String(message.messageId || randomUUID()),
     senderId: String(message.senderId || 'sim-vehicle'),
     messageType: String(message.messageType || 'GENERAL_INFO'),
     timestamp: String(message.timestamp || nowIso),
     priority: Number.isFinite(Number(message.priority)) ? Number(message.priority) : 2,
     payload: message.payload && typeof message.payload === 'object' ? message.payload : {},
-    metadata: message.metadata && typeof message.metadata === 'object' ? message.metadata : {},
+    metadata,
   };
 }
 
@@ -206,5 +208,6 @@ function createBridgeServer(options) {
 module.exports = {
   createBridgeServer,
 };
+
 
 

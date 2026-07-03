@@ -101,7 +101,13 @@ test('proxy mode injects targetBackend for gateway routing', async () => {
         const response = await fetch(`${baseUrl}/submit`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messageId: 'MSG-PROXY-1', senderId: 'VEH-1' }),
+          body: JSON.stringify({
+            messageId: 'MSG-PROXY-1',
+            senderId: 'VEH-1',
+            latitude: -23.5505,
+            longitude: -46.6333,
+            signature: 'sig-demo',
+          }),
         });
 
         assert.equal(response.status, 200);
@@ -114,9 +120,13 @@ test('proxy mode injects targetBackend for gateway routing', async () => {
     assert.equal(forwardedPayload.targetBackend, 'fabric');
     assert.equal(forwardedPayload.metadata.targetBackend, 'fabric');
     assert.equal(forwardedPayload.messageId, 'MSG-PROXY-1');
+    assert.equal(forwardedPayload.signature, 'sig-demo');
+    assert.equal(forwardedPayload.latitude, -23.5505);
+    assert.equal(forwardedPayload.longitude, -46.6333);
   } finally {
     await new Promise((resolve) => upstreamServer.close(resolve));
   }
 });
+
 
 
