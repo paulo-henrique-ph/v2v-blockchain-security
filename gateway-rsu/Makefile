@@ -1,5 +1,9 @@
 .PHONY: build run test clean fmt vet coverage
 
+PROTO_DIR := internal/infrastructure/adapters/grpc
+PROTO_FILE := $(PROTO_DIR)/v2x.proto
+PROTO_OUT := $(PROTO_DIR)/pb
+
 # Build the application
 build:
 	go build -o bin/v2x-gateway cmd/server/main.go
@@ -35,6 +39,18 @@ clean:
 deps:
 	go mod tidy
 	go mod download
+
+# Install protobuf generation tools
+proto-install:
+	go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.34.2
+	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+
+# Generate protobuf and grpc Go code
+proto: proto-install
+	PATH="$(shell go env GOPATH)/bin:$$PATH" protoc -I $(PROTO_DIR) \
+		--go_out=$(PROTO_OUT) --go_opt=paths=source_relative \
+		--go-grpc_out=$(PROTO_OUT) --go-grpc_opt=paths=source_relative \
+		$(PROTO_FILE)
 
 # Run all checks
 check: fmt vet test
