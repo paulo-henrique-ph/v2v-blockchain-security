@@ -126,26 +126,32 @@ func Initialize(config *Config) (func(), error) {
 	if config.EnableTracing {
 		tracerShutdown, err := setupTracing(ctx, res, config.OTLPEndpoint)
 		if err != nil {
-			return nil, fmt.Errorf("failed to setup tracing: %w", err)
-		}
-		shutdownFuncs = append(shutdownFuncs, tracerShutdown)
+			fmt.Printf("Warning: tracing disabled: %v\n", err)
+		} else {
+			shutdownFuncs = append(shutdownFuncs, tracerShutdown)
 
-		// Initialize global tracer
-		Tracer = otel.Tracer(config.ServiceName)
+			// Initialize global tracer
+			Tracer = otel.Tracer(config.ServiceName)
+		}
 	}
 
 	// Setup Metrics
 	if config.EnableMetrics {
 		metricsShutdown, err := setupMetrics(ctx, res)
 		if err != nil {
-			return nil, fmt.Errorf("failed to setup metrics: %w", err)
-		}
-		shutdownFuncs = append(shutdownFuncs, metricsShutdown)
+			fmt.Printf("Warning: metrics disabled: %v\n", err)
+		} else {
+			shutdownFuncs = append(shutdownFuncs, metricsShutdown)
 
-		// Initialize metric instruments
-		if err := initializeMetrics(); err != nil {
-			return nil, fmt.Errorf("failed to initialize metrics: %w", err)
+			// Initialize metric instruments
+			if err := initializeMetrics(); err != nil {
+				fmt.Printf("Warning: metric instruments disabled: %v\n", err)
+			}
 		}
+	}
+
+	if Tracer == nil {
+		Tracer = otel.Tracer(config.ServiceName)
 	}
 
 	// Set global propagator
@@ -167,8 +173,11 @@ func Initialize(config *Config) (func(), error) {
 
 // setupTracing configures OpenTelemetry tracing
 func setupTracing(ctx context.Context, res *resource.Resource, endpoint string) (func(), error) {
+	dialCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
 	// Create OTLP trace exporter
-	conn, err := grpc.DialContext(ctx, endpoint,
+	conn, err := grpc.DialContext(dialCtx, endpoint,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithBlock(),
 	)

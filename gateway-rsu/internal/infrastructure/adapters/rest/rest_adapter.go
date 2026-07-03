@@ -5,6 +5,12 @@ import (
 	"net/http"
 
 	"github.com/phgp/v2x-gateway-rsu/internal/application/ports"
+	"github.com/phgp/v2x-gateway-rsu/pkg/telemetry"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 )
 
 const (
@@ -43,8 +49,21 @@ func NewRestAdapter(service ports.MessageProcessingPort) *RestAdapter {
 // @Failure 500 {object} ErrorResponse "Internal server error"
 // @Router /messages [post]
 func (r *RestAdapter) HandleV2XMessage(w http.ResponseWriter, req *http.Request) {
+	ctx := otel.GetTextMapPropagator().Extract(req.Context(), propagation.HeaderCarrier(req.Header))
+	ctx, span := telemetry.StartSpan(
+		ctx,
+		"HTTP POST /api/v1/messages",
+		trace.WithSpanKind(trace.SpanKindServer),
+	)
+	defer span.End()
+	span.SetAttributes(
+		attribute.String("http.method", req.Method),
+		attribute.String("http.route", "/api/v1/messages"),
+	)
+
 	var messageDTO map[string]interface{}
 	if err := json.NewDecoder(req.Body).Decode(&messageDTO); err != nil {
+		span.RecordError(err)
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -65,6 +84,11 @@ func (r *RestAdapter) HandleV2XMessage(w http.ResponseWriter, req *http.Request)
 	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(statusCode)
 	json.NewEncoder(w).Encode(result)
+
+	if !result.Success {
+		span.SetStatus(codes.Error, result.Error)
+	}
+	telemetry.SetSpanAttributes(ctx, attribute.Int("http.status_code", statusCode))
 }
 
 // HandleGetStats godoc
