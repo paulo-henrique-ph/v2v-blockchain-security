@@ -1,0 +1,45 @@
+{
+  "alpha": 0.05,
+  "kruskal": {
+    "h_stat": 107.85972403776327,
+    "p_value": 3.789295860228235e-24,
+    "significant": true,
+    "sample_sizes": {
+      "ethereum": 45,
+      "fabric": 45,
+      "iota": 45
+    }
+  },
+  "pairwise": [
+    {
+      "platform_a": "ethereum",
+      "platform_b": "fabric",
+      "u_stat": 2025.0,
+      "p_value": 3.173685110372056e-16,
+      "cliffs_delta": 1.0,
+      "effect_magnitude": "large",
+      "p_holm": 9.521055331116169e-16,
+      "significant_holm": true
+    },
+    {
+      "platform_a": "ethereum",
+      "platform_b": "iota",
+      "u_stat": 2025.0,
+      "p_value": 3.173685110372056e-16,
+      "cliffs_delta": 1.0,
+      "effect_magnitude": "large",
+      "p_holm": 9.521055331116169e-16,
+      "significant_holm": true
+    },
+    {
+      "platform_a": "fabric",
+      "platform_b": "iota",
+      "u_stat": 1811.0,
+      "p_value": 1.19772240911985e-10,
+      "cliffs_delta": 0.788641975308642,
+      "effect_magnitude": "large",
+      "p_holm": 1.19772240911985e-10,
+      "significant_holm": true
+    }
+  ]
+}

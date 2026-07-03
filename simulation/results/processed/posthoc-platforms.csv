@@ -1,0 +1,4 @@
+platform_a,platform_b,u_stat,p_value,cliffs_delta,effect_magnitude,p_holm,significant_holm
+ethereum,fabric,2025.0,3.173685110372056e-16,1.0,large,9.521055331116169e-16,True
+ethereum,iota,2025.0,3.173685110372056e-16,1.0,large,9.521055331116169e-16,True
+fabric,iota,1811.0,1.19772240911985e-10,0.788641975308642,large,1.19772240911985e-10,True

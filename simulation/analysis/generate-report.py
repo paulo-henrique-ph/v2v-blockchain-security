@@ -3,17 +3,55 @@
 import os
 import shutil
 import subprocess
+import json
 
 import pandas as pd
 
 
-def _render_report_template(template_text, p50, p95, p99, figure_suffix):
+def _format_pairwise_rows(pairwise_rows):
+    if not pairwise_rows:
+        return 'N/A & N/A & N/A & N/A & N/A \\\\'
+
+    lines = []
+    for row in pairwise_rows:
+        label = f"{row['platform_a']} vs {row['platform_b']}"
+        p_raw = f"{row['p_value']:.4g}"
+        p_holm = f"{row['p_holm']:.4g}"
+        delta = f"{row['cliffs_delta']:.3f}"
+        magnitude = row['effect_magnitude']
+        lines.append(f"{label} & {p_raw} & {p_holm} & {delta} & {magnitude} \\\\")
+    return '\n'.join(lines)
+
+
+def _render_report_template(template_text, p50, p95, p99, figure_suffix, stats_summary):
     rendered = template_text
     rendered = rendered.replace('__P50__', str(p50))
     rendered = rendered.replace('__P95__', str(p95))
     rendered = rendered.replace('__P99__', str(p99))
     rendered = rendered.replace('__FIGURE_SUFFIX__', figure_suffix)
+
+    kruskal = stats_summary.get('kruskal', {})
+    h_stat = kruskal.get('h_stat', 'N/A')
+    p_value = kruskal.get('p_value', 'N/A')
+    significant = 'yes' if kruskal.get('significant', False) else 'no'
+    sample_sizes = kruskal.get('sample_sizes', {})
+
+    rendered = rendered.replace('__KRUSKAL_H__', f"{h_stat:.6f}" if isinstance(h_stat, float) else str(h_stat))
+    rendered = rendered.replace('__KRUSKAL_P__', f"{p_value:.6g}" if isinstance(p_value, float) else str(p_value))
+    rendered = rendered.replace('__KRUSKAL_SIG__', significant)
+    rendered = rendered.replace('__N_FABRIC__', str(sample_sizes.get('fabric', 'N/A')))
+    rendered = rendered.replace('__N_ETHEREUM__', str(sample_sizes.get('ethereum', 'N/A')))
+    rendered = rendered.replace('__N_IOTA__', str(sample_sizes.get('iota', 'N/A')))
+    rendered = rendered.replace('__POSTHOC_ROWS__', _format_pairwise_rows(stats_summary.get('pairwise', [])))
     return rendered
+
+
+def _load_statistical_summary(results_file):
+    summary_file = os.path.join(os.path.dirname(results_file), 'statistical-summary.json')
+    if not os.path.exists(summary_file):
+        return {}
+    with open(summary_file, encoding='utf-8') as fin:
+        return json.load(fin)
 
 def generate_latex_report(results_file, template_file, output_tex, final_pdf_dir):
     df = pd.read_csv(results_file)
@@ -25,7 +63,9 @@ def generate_latex_report(results_file, template_file, output_tex, final_pdf_dir
     with open(template_file, encoding='utf-8') as f:
         template_text = f.read()
 
-    report = _render_report_template(template_text, p50, p95, p99, figure_suffix)
+    stats_summary = _load_statistical_summary(results_file)
+
+    report = _render_report_template(template_text, p50, p95, p99, figure_suffix, stats_summary)
 
     out_dir = os.path.dirname(output_tex)
     os.makedirs(out_dir, exist_ok=True)

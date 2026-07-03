@@ -25,4 +25,22 @@ p99 & __P99__ \\
 \subsection*{Latency Dispersion (Platform/Scenario, Mean $\pm$ 95\% CI)}
 \includegraphics[width=0.85\textwidth]{latency-dispersion__FIGURE_SUFFIX__.pdf}
 
+\subsection*{Statistical Inference}
+Global non-parametric test (Kruskal-Wallis):
+\begin{tabular}{l|c}
+Metric & Value \\
+\hline
+H-statistic & __KRUSKAL_H__ \\
+p-value & __KRUSKAL_P__ \\
+Significant at $\alpha=0.05$ & __KRUSKAL_SIG__ \\
+Runs per platform (fabric / ethereum / iota) & __N_FABRIC__ / __N_ETHEREUM__ / __N_IOTA__ \\
+\end{tabular}
+
+\subsection*{Post-hoc Pairwise Comparisons (Holm-corrected)}
+\begin{tabular}{l|c|c|c|c}
+Comparison & p(raw) & p(Holm) & Cliff's $\delta$ & Magnitude \\
+\hline
+__POSTHOC_ROWS__
+\end{tabular}
+
 \end{document}
