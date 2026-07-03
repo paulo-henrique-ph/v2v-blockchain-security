@@ -15,6 +15,7 @@
     "hh:test:smoke": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat test test-hardhat/smoke.compile.js",
     "console": "HARDHAT_DISABLE_TELEMETRY_PROMPT=true hardhat console --network poa",
     "start": "node client/index.js",
+    "live": "node live.js",
     "lint": "eslint ."
   },
   "keywords": [

@@ -6,6 +6,8 @@ services:
     container_name: v2x-jaeger
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
+      COLLECTOR_OTLP_GRPC_HOST_PORT: "0.0.0.0:4317"
+      COLLECTOR_OTLP_HTTP_HOST_PORT: "0.0.0.0:4318"
     ports:
       - "16686:16686"
     security_opt:
@@ -56,12 +58,13 @@ services:
     environment:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-otel-collector:4317}
       OTEL_ENVIRONMENT: ${OTEL_ENVIRONMENT:-docker}
-    command: ["npm", "test"]
+    command: ["npm", "run", "live"]
     security_opt:
       - no-new-privileges:true
     depends_on:
       - otel-collector
-    profiles: ["iota"]
+    restart: unless-stopped
+    profiles: ["iota", "live-modules"]
 
   ethereum-poa:
     build:
@@ -73,12 +76,13 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-otel-collector:4317}
       OTEL_ENVIRONMENT: ${OTEL_ENVIRONMENT:-docker}
       HARDHAT_DISABLE_TELEMETRY_PROMPT: "true"
-    command: ["npm", "test"]
+    command: ["npm", "run", "live"]
     security_opt:
       - no-new-privileges:true
     depends_on:
       - otel-collector
-    profiles: ["ethereum"]
+    restart: unless-stopped
+    profiles: ["ethereum", "live-modules"]
 
   fabric-client:
     build:
@@ -89,12 +93,13 @@ services:
     environment:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-otel-collector:4317}
       OTEL_ENVIRONMENT: ${OTEL_ENVIRONMENT:-docker}
-    command: ["npm", "test"]
+    command: ["npm", "run", "live"]
     security_opt:
       - no-new-privileges:true
     depends_on:
       - otel-collector
-    profiles: ["fabric"]
+    restart: unless-stopped
+    profiles: ["fabric", "live-modules"]
 
   simulation:
     build:
